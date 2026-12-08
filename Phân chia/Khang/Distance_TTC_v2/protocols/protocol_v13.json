@@ -1,0 +1,172 @@
+{
+ "name": "v13 external test: Argoverse 2 Sensor val (ring_front_center), TTC model T-M (EKF-h + OX-S) and the v12 ladder",
+ "status": "locked",
+ "created_utc": "2026-11-20T17:47:21Z",
+ "code_commit_when_written": "1e9575281d78cf579b7e5d7b4a78a8f3fcbc29bc",
+ "question": "Does the learned TTC cue (OX-S, trained on KITTI + nuScenes train, selected on KITTI holdout + nuScenes val) improve EKF-h on an unseen camera / city / frame rate, unlike OX-M (v12: repetition)? Second: do the v12 depth and TTC ladder conclusions hold on a third dataset?",
+ "data": {
+  "root": "D:\\FPTUNIVERSITY\\Do_an\\data\\argoverse2\\sensor\\val",
+  "gt_run": "outputs/20261120T141505Z_v13_av2_gt",
+  "cache_run": "outputs/20261120T141643Z_v13_av2_cache",
+  "logs": "protocols/v13_av2_logs.json",
+  "n_logs": 25,
+  "n_objects_gt": 78130,
+  "camera": "ring_front_center 1550x2048, 20 Hz, radially distorted",
+  "gt_definitions": "src/dtt/v13/av2.py docstring (z_near = min corner Z, ttc_gt = smoothed z_near / closing speed, +-1 s fit)",
+  "population": "as v12 nuScenes: Car/Pedestrian/Cyclist(/Truck/Bus) in-image, z_near > 0.5 m, >= 1 LiDAR point (num_interior_pts); detector D1 conf >= 0.25, ByteTrack over keyframes + sweeps; TTC scored at annotation keyframes"
+ },
+ "rungs": {
+  "T-M": {
+   "desc": "MultiCueEKF (EKF-h) + OX-S cue (gap 1)",
+   "oxs_run": "outputs/20261120T173015Z_oxs_32-1-16_s41",
+   "sigma_scale": 0.5,
+   "sigma_floor": 0.02,
+   "gaps": [
+    1
+   ],
+   "selection": "outputs/20261120T174236Z_v13_dev/selection.json",
+   "dev_mid_primary_nuscenes_val": 63.04299446137561
+  },
+  "others": "T0..T4, OX-M, D0..L2-int8, D5: exactly the v12 locked definitions (protocols/protocol_v12.json rungs / models)"
+ },
+ "comparisons": [
+  {
+   "new": "T-M",
+   "base": "T2",
+   "kind": "ttc",
+   "rule": "primary",
+   "margin": 5.0
+  },
+  {
+   "new": "T-M",
+   "base": "T3",
+   "kind": "ttc",
+   "rule": null,
+   "margin": 5.0
+  },
+  {
+   "new": "T-M",
+   "base": "OX-M",
+   "kind": "ttc",
+   "rule": null,
+   "margin": 5.0
+  },
+  {
+   "new": "T1",
+   "base": "T0",
+   "kind": "ttc",
+   "rule": "replication",
+   "margin": 5.0
+  },
+  {
+   "new": "T2",
+   "base": "T1",
+   "kind": "ttc",
+   "rule": "replication",
+   "margin": 5.0
+  },
+  {
+   "new": "T3",
+   "base": "T2",
+   "kind": "ttc",
+   "rule": "replication",
+   "margin": 5.0
+  },
+  {
+   "new": "T4",
+   "base": "T2",
+   "kind": "ttc",
+   "rule": "replication",
+   "margin": 5.0
+  },
+  {
+   "new": "OX-M",
+   "base": "T2",
+   "kind": "ttc",
+   "rule": "replication",
+   "margin": 5.0
+  },
+  {
+   "new": "D1",
+   "base": "D0",
+   "kind": "depth",
+   "rule": "replication",
+   "margin": 0.005
+  },
+  {
+   "new": "D2",
+   "base": "D1",
+   "kind": "depth",
+   "rule": "replication",
+   "margin": 0.005
+  },
+  {
+   "new": "D3",
+   "base": "D2",
+   "kind": "depth",
+   "rule": "replication",
+   "margin": 0.005
+  },
+  {
+   "new": "D4",
+   "base": "D2",
+   "kind": "depth",
+   "rule": "replication",
+   "margin": 0.005
+  },
+  {
+   "new": "L1",
+   "base": "D2",
+   "kind": "depth",
+   "rule": "replication",
+   "margin": 0.005
+  },
+  {
+   "new": "L2",
+   "base": "D4",
+   "kind": "depth",
+   "rule": "replication",
+   "margin": 0.005
+  },
+  {
+   "new": "L2",
+   "base": "L1",
+   "kind": "depth",
+   "rule": null,
+   "margin": 0.005
+  }
+ ],
+ "rule": {
+  "primary": "T-M is ADOPTED as the pipeline 'model' TTC iff the AV2 cluster-bootstrap CI95 of MiD(T-M) - MiD(T2) (primary classes, D1 boxes) has upper bound < 0 ('accuracy'); upper bound < +5 MiD = 'non-inferior' (kept but not recommended over T3); otherwise negative result. No change after opening.",
+  "replication": "label per comparison on AV2: CI upper < 0 accuracy, < margin non-inferior, else not shown. Descriptive; does not change the v12 adoption, it says whether each v12 label generalises to a third dataset.",
+  "depth_condition": "yolo|z_near|primary (as v12 primary); z_center and GT-box conditions reported, df_exact NOT (no LiDAR)"
+ },
+ "bootstrap": {
+  "cluster": "log",
+  "n_boot": 2000,
+  "seed": 17,
+  "paired": true
+ },
+ "files_sha256": {
+  "outputs/20261120T141505Z_v13_av2_gt/objects.csv": "994073d74c6af52ae60518d3e8d0a7e077ce709f2aa206e9948d5e9ef7015821",
+  "outputs/20261120T141505Z_v13_av2_gt/tracks.csv": "5093dc4c4349e3f0e49f7d5ae817961fd1c8808506039e5360fa24e3b4678e00",
+  "outputs/20261120T141643Z_v13_av2_cache/det.csv": "d316f0785b068b6f116fe402aec16c9b653470e70df4cd8244ee685e5f1018d6",
+  "outputs/20261120T141643Z_v13_av2_cache/images.csv": "13e94bc79164382dc74a83cb6de03ee5dc6658cd120b2e332ec133b58e7a3d77",
+  "outputs/20261120T141643Z_v13_av2_cache/lanes.jsonl": "772452e8191e3a966684e4cb514dd989816ea0092c16c4f740c026d958d08e55",
+  "outputs/20261120T173015Z_oxs_32-1-16_s41/best.pt": "90420ca950915fc01e2d6bb0462bb4562c2555fc493191890d61535e6b5e7f9e",
+  "outputs/20261120T174257Z_oxs_export/oxs_int8.onnx": "2413ca9cc6d226405e1e6cbf202b2e2a6d4a58b0969aeae2d1629a01b6bb6a6c",
+  "protocols/v13_av2_logs.json": "ec31d7b6a61df677550ae5fa59ad0576dcd991efd8dae32d12ad4072772df1a4",
+  "protocols/protocol_v12.json": "944d3054f5c2d5dcfd4060610985450dfc48e2736fa767db2094909e5b466d44"
+ },
+ "code_sha256": {
+  "scripts/135_v13_eval.py": "cbf65f3927194c94db66c5199478e2c32a7201ae324bf3c2930cde718123808a",
+  "scripts/120_v12_locked_eval.py": "256674b64bfd8b1be453f1d6051dabc6a33f0f15d08e54d5330d82245ada7cd5",
+  "src/dtt/v13/oxs.py": "008189f7ca884a7a0b4a6e7b24d41a6fdd8418d903fa76919cb6e8740dd399e9",
+  "src/dtt/v13/pairs.py": "9682ebbe9ba1b9b0373d0f8880acc509ffa7e4dc298babaa026485d520de71bb",
+  "src/dtt/v13/av2.py": "91903b55a018972580b93be1b78fc54049cfd8b93e68249632ba094f91eb9d38",
+  "src/dtt/v12/evalkit.py": "ccfe57fcbe82cacb0c919918db09c1fa568d05437a1df8df9885c49389afbd6e",
+  "src/dtt/v12/ladder.py": "cbc714a354e3d796150f05abfbefd1ef8a60ca130d8dc4dd51d6f304b298023c",
+  "src/dtt/ttc_multi.py": "7cb19dbfd046ecf3c32b8d106cbe1ed80cc016d09e01d4b8519dbffaedd7327c"
+ },
+ "amendments": []
+}

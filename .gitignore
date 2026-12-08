@@ -52,3 +52,5 @@ CURSOR_TASK.md
 apps/android/lynebench/src/main/java/com/lyne/
 apps/android/lynebench/src/main/assets/
 apps/android/lynebench/build/
+# Weights of Khang's imported Distance_TTC_v2 (kept in tag archive/khang/ttc-dev-oxs-v13-20261121)
+Phân chia/Khang/Distance_TTC_v2/results/v13_deploy/*.onnx

@@ -1,0 +1,43 @@
+{
+  "sequences": [
+    "0000",
+    "0001",
+    "0002",
+    "0003",
+    "0005",
+    "0006",
+    "0007",
+    "0008",
+    "0010",
+    "0011",
+    "0012",
+    "0014",
+    "0015",
+    "0016",
+    "0017",
+    "0020"
+  ],
+  "n_rows": 143806,
+  "ms_median": 0.1896359920501709,
+  "model": "p5_tpcv_kitti",
+  "target": "tracking",
+  "ckpt": "D:/adas_work/third_party/CSCV/ckpt/cscv_kitti_42.08.pth",
+  "_meta": {
+    "argv": [
+      "scripts/79_cache_expansion.py",
+      "--model",
+      "p5_tpcv_kitti",
+      "--target",
+      "tracking"
+    ],
+    "seed": 17,
+    "config_sha256": "c23794dd3965efb14e1d687063fc6a146732f79b8fd59da5fd3ecf5baaf44cf9",
+    "utc_time": "2026-11-10T11:41:47.473289+00:00",
+    "n_samples": null,
+    "inputs_used": {},
+    "git": {
+      "commit": "28010b921dd58650e5a66747a5e78f0ae5cf4293",
+      "dirty": true
+    }
+  }
+}

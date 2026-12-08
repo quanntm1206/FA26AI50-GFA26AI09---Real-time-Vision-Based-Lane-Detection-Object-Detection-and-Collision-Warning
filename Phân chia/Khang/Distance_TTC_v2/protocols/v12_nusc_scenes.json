@@ -1,0 +1,960 @@
+{
+ "schema": "v12-nusc-scenes-v1",
+ "created_utc": "2026-11-14T04:36:33Z",
+ "status": "PREPARED, NOT OPENED: no distance/TTC method has been scored on val scenes",
+ "use": {
+  "val": "external test set (KITTI -> nuScenes); opened once under the locked protocol_v12.json",
+  "train": "debug only (loader / pipeline checks), never used to tune"
+ },
+ "split_source": {
+  "file": "protocols/v12_nusc_splits_official.json",
+  "function": "nuscenes.utils.splits.create_splits_scenes",
+  "devkit": "nuscenes-devkit",
+  "devkit_version": "1.2.0",
+  "n_scenes_official": {
+   "train": 700,
+   "val": 150
+  },
+  "availability_rule": "a scene is used iff ALL its CAM_FRONT keyframes exist on disk (existence-based; only blob 01 extracted)",
+  "sha256_splits_file": "86b42239d43205fedbc0497292b5cfacbb1a051aea88a20061a92e157717b30a"
+ },
+ "counts": {
+  "val": {
+   "n_scenes": 23,
+   "n_keyframes": 914,
+   "n_objects_projected_in_cam_front": 9029,
+   "n_objects_car_ped_cyc": 5153,
+   "n_cam_sweeps": 4359,
+   "n_tracks_rows": 9029,
+   "n_ttc_defined": 6691
+  },
+  "train": {
+   "n_scenes": 62,
+   "n_keyframes": 2462,
+   "n_objects_projected_in_cam_front": 20469,
+   "n_objects_car_ped_cyc": 11255,
+   "n_cam_sweeps": 11736,
+   "n_tracks_rows": 20469,
+   "n_ttc_defined": 16436
+  }
+ },
+ "val_scenes": [
+  {
+   "scene": "scene-0003",
+   "location": "singapore-onenorth",
+   "log": "n015-2018-08-02-17-16-37+0800",
+   "n_keyframes": 40,
+   "n_sweeps": 186,
+   "n_objects": 433,
+   "n_objects_car_ped_cyc": 257
+  },
+  {
+   "scene": "scene-0012",
+   "location": "singapore-onenorth",
+   "log": "n015-2018-07-18-11-41-49+0800",
+   "n_keyframes": 40,
+   "n_sweeps": 190,
+   "n_objects": 54,
+   "n_objects_car_ped_cyc": 42
+  },
+  {
+   "scene": "scene-0013",
+   "location": "singapore-onenorth",
+   "log": "n015-2018-07-18-11-41-49+0800",
+   "n_keyframes": 40,
+   "n_sweeps": 189,
+   "n_objects": 172,
+   "n_objects_car_ped_cyc": 93
+  },
+  {
+   "scene": "scene-0014",
+   "location": "singapore-onenorth",
+   "log": "n015-2018-07-18-11-41-49+0800",
+   "n_keyframes": 40,
+   "n_sweeps": 186,
+   "n_objects": 48,
+   "n_objects_car_ped_cyc": 0
+  },
+  {
+   "scene": "scene-0015",
+   "location": "singapore-onenorth",
+   "log": "n015-2018-07-18-11-41-49+0800",
+   "n_keyframes": 40,
+   "n_sweeps": 191,
+   "n_objects": 146,
+   "n_objects_car_ped_cyc": 29
+  },
+  {
+   "scene": "scene-0016",
+   "location": "singapore-onenorth",
+   "log": "n015-2018-07-18-11-41-49+0800",
+   "n_keyframes": 40,
+   "n_sweeps": 194,
+   "n_objects": 265,
+   "n_objects_car_ped_cyc": 265
+  },
+  {
+   "scene": "scene-0017",
+   "location": "singapore-onenorth",
+   "log": "n015-2018-07-18-11-41-49+0800",
+   "n_keyframes": 40,
+   "n_sweeps": 184,
+   "n_objects": 1061,
+   "n_objects_car_ped_cyc": 590
+  },
+  {
+   "scene": "scene-0018",
+   "location": "singapore-onenorth",
+   "log": "n015-2018-07-18-11-41-49+0800",
+   "n_keyframes": 40,
+   "n_sweeps": 191,
+   "n_objects": 453,
+   "n_objects_car_ped_cyc": 172
+  },
+  {
+   "scene": "scene-0035",
+   "location": "singapore-onenorth",
+   "log": "n015-2018-07-24-10-42-41+0800",
+   "n_keyframes": 40,
+   "n_sweeps": 189,
+   "n_objects": 276,
+   "n_objects_car_ped_cyc": 213
+  },
+  {
+   "scene": "scene-0036",
+   "location": "singapore-onenorth",
+   "log": "n015-2018-07-24-10-42-41+0800",
+   "n_keyframes": 40,
+   "n_sweeps": 189,
+   "n_objects": 446,
+   "n_objects_car_ped_cyc": 133
+  },
+  {
+   "scene": "scene-0038",
+   "location": "singapore-onenorth",
+   "log": "n015-2018-07-24-10-42-41+0800",
+   "n_keyframes": 40,
+   "n_sweeps": 195,
+   "n_objects": 191,
+   "n_objects_car_ped_cyc": 101
+  },
+  {
+   "scene": "scene-0039",
+   "location": "singapore-onenorth",
+   "log": "n015-2018-07-24-10-42-41+0800",
+   "n_keyframes": 40,
+   "n_sweeps": 193,
+   "n_objects": 194,
+   "n_objects_car_ped_cyc": 178
+  },
+  {
+   "scene": "scene-0092",
+   "location": "boston-seaport",
+   "log": "n008-2018-08-01-15-16-36-0400",
+   "n_keyframes": 40,
+   "n_sweeps": 185,
+   "n_objects": 457,
+   "n_objects_car_ped_cyc": 227
+  },
+  {
+   "scene": "scene-0093",
+   "location": "boston-seaport",
+   "log": "n008-2018-08-01-15-16-36-0400",
+   "n_keyframes": 39,
+   "n_sweeps": 190,
+   "n_objects": 268,
+   "n_objects_car_ped_cyc": 197
+  },
+  {
+   "scene": "scene-0094",
+   "location": "boston-seaport",
+   "log": "n008-2018-08-01-15-16-36-0400",
+   "n_keyframes": 40,
+   "n_sweeps": 193,
+   "n_objects": 208,
+   "n_objects_car_ped_cyc": 175
+  },
+  {
+   "scene": "scene-0095",
+   "location": "boston-seaport",
+   "log": "n008-2018-08-01-15-16-36-0400",
+   "n_keyframes": 39,
+   "n_sweeps": 188,
+   "n_objects": 594,
+   "n_objects_car_ped_cyc": 516
+  },
+  {
+   "scene": "scene-0096",
+   "location": "boston-seaport",
+   "log": "n008-2018-08-01-15-16-36-0400",
+   "n_keyframes": 39,
+   "n_sweeps": 189,
+   "n_objects": 821,
+   "n_objects_car_ped_cyc": 216
+  },
+  {
+   "scene": "scene-0097",
+   "location": "boston-seaport",
+   "log": "n008-2018-08-01-15-16-36-0400",
+   "n_keyframes": 39,
+   "n_sweeps": 192,
+   "n_objects": 429,
+   "n_objects_car_ped_cyc": 264
+  },
+  {
+   "scene": "scene-0098",
+   "location": "boston-seaport",
+   "log": "n008-2018-08-01-15-16-36-0400",
+   "n_keyframes": 39,
+   "n_sweeps": 189,
+   "n_objects": 331,
+   "n_objects_car_ped_cyc": 282
+  },
+  {
+   "scene": "scene-0099",
+   "location": "boston-seaport",
+   "log": "n008-2018-08-01-15-16-36-0400",
+   "n_keyframes": 39,
+   "n_sweeps": 185,
+   "n_objects": 714,
+   "n_objects_car_ped_cyc": 349
+  },
+  {
+   "scene": "scene-0100",
+   "location": "boston-seaport",
+   "log": "n008-2018-08-01-15-16-36-0400",
+   "n_keyframes": 40,
+   "n_sweeps": 189,
+   "n_objects": 409,
+   "n_objects_car_ped_cyc": 169
+  },
+  {
+   "scene": "scene-0101",
+   "location": "boston-seaport",
+   "log": "n008-2018-08-01-15-16-36-0400",
+   "n_keyframes": 40,
+   "n_sweeps": 190,
+   "n_objects": 738,
+   "n_objects_car_ped_cyc": 375
+  },
+  {
+   "scene": "scene-0102",
+   "location": "boston-seaport",
+   "log": "n008-2018-08-01-15-16-36-0400",
+   "n_keyframes": 40,
+   "n_sweeps": 192,
+   "n_objects": 321,
+   "n_objects_car_ped_cyc": 310
+  }
+ ],
+ "train_scenes_debug_only": [
+  {
+   "scene": "scene-0001",
+   "location": "singapore-onenorth",
+   "log": "n015-2018-07-18-11-07-57+0800",
+   "n_keyframes": 40,
+   "n_sweeps": 193,
+   "n_objects": 231,
+   "n_objects_car_ped_cyc": 57
+  },
+  {
+   "scene": "scene-0002",
+   "location": "singapore-onenorth",
+   "log": "n015-2018-07-18-11-07-57+0800",
+   "n_keyframes": 40,
+   "n_sweeps": 192,
+   "n_objects": 271,
+   "n_objects_car_ped_cyc": 92
+  },
+  {
+   "scene": "scene-0004",
+   "location": "singapore-onenorth",
+   "log": "n015-2018-07-18-11-18-34+0800",
+   "n_keyframes": 40,
+   "n_sweeps": 189,
+   "n_objects": 909,
+   "n_objects_car_ped_cyc": 245
+  },
+  {
+   "scene": "scene-0005",
+   "location": "singapore-onenorth",
+   "log": "n015-2018-07-18-11-18-34+0800",
+   "n_keyframes": 39,
+   "n_sweeps": 185,
+   "n_objects": 396,
+   "n_objects_car_ped_cyc": 88
+  },
+  {
+   "scene": "scene-0006",
+   "location": "singapore-onenorth",
+   "log": "n015-2018-07-18-11-18-34+0800",
+   "n_keyframes": 40,
+   "n_sweeps": 194,
+   "n_objects": 554,
+   "n_objects_car_ped_cyc": 184
+  },
+  {
+   "scene": "scene-0007",
+   "location": "singapore-onenorth",
+   "log": "n015-2018-07-18-11-18-34+0800",
+   "n_keyframes": 39,
+   "n_sweeps": 185,
+   "n_objects": 270,
+   "n_objects_car_ped_cyc": 258
+  },
+  {
+   "scene": "scene-0008",
+   "location": "singapore-onenorth",
+   "log": "n015-2018-07-18-11-18-34+0800",
+   "n_keyframes": 40,
+   "n_sweeps": 181,
+   "n_objects": 113,
+   "n_objects_car_ped_cyc": 80
+  },
+  {
+   "scene": "scene-0009",
+   "location": "singapore-onenorth",
+   "log": "n015-2018-07-18-11-18-34+0800",
+   "n_keyframes": 40,
+   "n_sweeps": 187,
+   "n_objects": 149,
+   "n_objects_car_ped_cyc": 99
+  },
+  {
+   "scene": "scene-0010",
+   "location": "singapore-onenorth",
+   "log": "n015-2018-07-18-11-18-34+0800",
+   "n_keyframes": 40,
+   "n_sweeps": 188,
+   "n_objects": 202,
+   "n_objects_car_ped_cyc": 58
+  },
+  {
+   "scene": "scene-0011",
+   "location": "singapore-onenorth",
+   "log": "n015-2018-07-18-11-18-34+0800",
+   "n_keyframes": 40,
+   "n_sweeps": 190,
+   "n_objects": 338,
+   "n_objects_car_ped_cyc": 172
+  },
+  {
+   "scene": "scene-0019",
+   "location": "singapore-onenorth",
+   "log": "n015-2018-07-18-11-50-34+0800",
+   "n_keyframes": 40,
+   "n_sweeps": 189,
+   "n_objects": 522,
+   "n_objects_car_ped_cyc": 348
+  },
+  {
+   "scene": "scene-0020",
+   "location": "singapore-onenorth",
+   "log": "n015-2018-07-18-11-50-34+0800",
+   "n_keyframes": 39,
+   "n_sweeps": 188,
+   "n_objects": 135,
+   "n_objects_car_ped_cyc": 135
+  },
+  {
+   "scene": "scene-0021",
+   "location": "singapore-onenorth",
+   "log": "n015-2018-07-18-11-50-34+0800",
+   "n_keyframes": 40,
+   "n_sweeps": 193,
+   "n_objects": 570,
+   "n_objects_car_ped_cyc": 171
+  },
+  {
+   "scene": "scene-0022",
+   "location": "singapore-onenorth",
+   "log": "n015-2018-07-18-11-50-34+0800",
+   "n_keyframes": 40,
+   "n_sweeps": 193,
+   "n_objects": 589,
+   "n_objects_car_ped_cyc": 85
+  },
+  {
+   "scene": "scene-0023",
+   "location": "singapore-onenorth",
+   "log": "n015-2018-07-18-11-50-34+0800",
+   "n_keyframes": 40,
+   "n_sweeps": 191,
+   "n_objects": 185,
+   "n_objects_car_ped_cyc": 163
+  },
+  {
+   "scene": "scene-0024",
+   "location": "singapore-onenorth",
+   "log": "n015-2018-07-18-11-50-34+0800",
+   "n_keyframes": 40,
+   "n_sweeps": 191,
+   "n_objects": 253,
+   "n_objects_car_ped_cyc": 253
+  },
+  {
+   "scene": "scene-0025",
+   "location": "singapore-onenorth",
+   "log": "n015-2018-07-18-11-50-34+0800",
+   "n_keyframes": 40,
+   "n_sweeps": 187,
+   "n_objects": 100,
+   "n_objects_car_ped_cyc": 100
+  },
+  {
+   "scene": "scene-0026",
+   "location": "singapore-onenorth",
+   "log": "n015-2018-07-18-11-50-34+0800",
+   "n_keyframes": 39,
+   "n_sweeps": 189,
+   "n_objects": 229,
+   "n_objects_car_ped_cyc": 229
+  },
+  {
+   "scene": "scene-0027",
+   "location": "singapore-onenorth",
+   "log": "n015-2018-07-18-11-50-34+0800",
+   "n_keyframes": 40,
+   "n_sweeps": 192,
+   "n_objects": 294,
+   "n_objects_car_ped_cyc": 288
+  },
+  {
+   "scene": "scene-0028",
+   "location": "singapore-onenorth",
+   "log": "n015-2018-07-18-11-50-34+0800",
+   "n_keyframes": 40,
+   "n_sweeps": 189,
+   "n_objects": 247,
+   "n_objects_car_ped_cyc": 247
+  },
+  {
+   "scene": "scene-0029",
+   "location": "singapore-onenorth",
+   "log": "n015-2018-07-18-11-50-34+0800",
+   "n_keyframes": 40,
+   "n_sweeps": 186,
+   "n_objects": 467,
+   "n_objects_car_ped_cyc": 467
+  },
+  {
+   "scene": "scene-0030",
+   "location": "singapore-onenorth",
+   "log": "n015-2018-07-18-11-50-34+0800",
+   "n_keyframes": 40,
+   "n_sweeps": 188,
+   "n_objects": 65,
+   "n_objects_car_ped_cyc": 65
+  },
+  {
+   "scene": "scene-0031",
+   "location": "singapore-onenorth",
+   "log": "n015-2018-07-18-11-50-34+0800",
+   "n_keyframes": 40,
+   "n_sweeps": 193,
+   "n_objects": 180,
+   "n_objects_car_ped_cyc": 94
+  },
+  {
+   "scene": "scene-0032",
+   "location": "singapore-onenorth",
+   "log": "n015-2018-07-18-11-50-34+0800",
+   "n_keyframes": 40,
+   "n_sweeps": 194,
+   "n_objects": 14,
+   "n_objects_car_ped_cyc": 14
+  },
+  {
+   "scene": "scene-0033",
+   "location": "singapore-onenorth",
+   "log": "n015-2018-07-18-11-50-34+0800",
+   "n_keyframes": 40,
+   "n_sweeps": 189,
+   "n_objects": 47,
+   "n_objects_car_ped_cyc": 0
+  },
+  {
+   "scene": "scene-0034",
+   "location": "singapore-onenorth",
+   "log": "n015-2018-07-18-11-50-34+0800",
+   "n_keyframes": 39,
+   "n_sweeps": 188,
+   "n_objects": 46,
+   "n_objects_car_ped_cyc": 20
+  },
+  {
+   "scene": "scene-0041",
+   "location": "singapore-onenorth",
+   "log": "n015-2018-07-24-11-03-52+0800",
+   "n_keyframes": 40,
+   "n_sweeps": 191,
+   "n_objects": 215,
+   "n_objects_car_ped_cyc": 91
+  },
+  {
+   "scene": "scene-0042",
+   "location": "singapore-onenorth",
+   "log": "n015-2018-07-24-11-03-52+0800",
+   "n_keyframes": 41,
+   "n_sweeps": 190,
+   "n_objects": 316,
+   "n_objects_car_ped_cyc": 220
+  },
+  {
+   "scene": "scene-0043",
+   "location": "singapore-onenorth",
+   "log": "n015-2018-07-24-11-03-52+0800",
+   "n_keyframes": 39,
+   "n_sweeps": 188,
+   "n_objects": 953,
+   "n_objects_car_ped_cyc": 539
+  },
+  {
+   "scene": "scene-0044",
+   "location": "singapore-onenorth",
+   "log": "n015-2018-07-24-11-03-52+0800",
+   "n_keyframes": 40,
+   "n_sweeps": 190,
+   "n_objects": 110,
+   "n_objects_car_ped_cyc": 72
+  },
+  {
+   "scene": "scene-0045",
+   "location": "singapore-onenorth",
+   "log": "n015-2018-07-24-11-13-19+0800",
+   "n_keyframes": 39,
+   "n_sweeps": 188,
+   "n_objects": 225,
+   "n_objects_car_ped_cyc": 159
+  },
+  {
+   "scene": "scene-0046",
+   "location": "singapore-onenorth",
+   "log": "n015-2018-07-24-11-13-19+0800",
+   "n_keyframes": 39,
+   "n_sweeps": 186,
+   "n_objects": 766,
+   "n_objects_car_ped_cyc": 428
+  },
+  {
+   "scene": "scene-0047",
+   "location": "singapore-onenorth",
+   "log": "n015-2018-07-24-11-13-19+0800",
+   "n_keyframes": 40,
+   "n_sweeps": 193,
+   "n_objects": 568,
+   "n_objects_car_ped_cyc": 159
+  },
+  {
+   "scene": "scene-0048",
+   "location": "singapore-onenorth",
+   "log": "n015-2018-07-24-11-13-19+0800",
+   "n_keyframes": 40,
+   "n_sweeps": 186,
+   "n_objects": 276,
+   "n_objects_car_ped_cyc": 29
+  },
+  {
+   "scene": "scene-0049",
+   "location": "singapore-onenorth",
+   "log": "n015-2018-07-24-11-13-19+0800",
+   "n_keyframes": 39,
+   "n_sweeps": 189,
+   "n_objects": 373,
+   "n_objects_car_ped_cyc": 97
+  },
+  {
+   "scene": "scene-0050",
+   "location": "singapore-onenorth",
+   "log": "n015-2018-07-24-11-13-19+0800",
+   "n_keyframes": 39,
+   "n_sweeps": 186,
+   "n_objects": 103,
+   "n_objects_car_ped_cyc": 82
+  },
+  {
+   "scene": "scene-0051",
+   "location": "singapore-onenorth",
+   "log": "n015-2018-07-24-11-13-19+0800",
+   "n_keyframes": 39,
+   "n_sweeps": 191,
+   "n_objects": 104,
+   "n_objects_car_ped_cyc": 81
+  },
+  {
+   "scene": "scene-0052",
+   "location": "singapore-onenorth",
+   "log": "n015-2018-07-24-11-13-19+0800",
+   "n_keyframes": 40,
+   "n_sweeps": 188,
+   "n_objects": 81,
+   "n_objects_car_ped_cyc": 57
+  },
+  {
+   "scene": "scene-0053",
+   "location": "singapore-onenorth",
+   "log": "n015-2018-07-24-11-13-19+0800",
+   "n_keyframes": 39,
+   "n_sweeps": 190,
+   "n_objects": 348,
+   "n_objects_car_ped_cyc": 315
+  },
+  {
+   "scene": "scene-0054",
+   "location": "singapore-onenorth",
+   "log": "n015-2018-07-24-11-13-19+0800",
+   "n_keyframes": 39,
+   "n_sweeps": 192,
+   "n_objects": 213,
+   "n_objects_car_ped_cyc": 77
+  },
+  {
+   "scene": "scene-0055",
+   "location": "singapore-onenorth",
+   "log": "n015-2018-07-24-11-22-45+0800",
+   "n_keyframes": 40,
+   "n_sweeps": 187,
+   "n_objects": 108,
+   "n_objects_car_ped_cyc": 62
+  },
+  {
+   "scene": "scene-0056",
+   "location": "singapore-onenorth",
+   "log": "n015-2018-07-24-11-22-45+0800",
+   "n_keyframes": 41,
+   "n_sweeps": 189,
+   "n_objects": 107,
+   "n_objects_car_ped_cyc": 75
+  },
+  {
+   "scene": "scene-0057",
+   "location": "singapore-onenorth",
+   "log": "n015-2018-07-24-11-22-45+0800",
+   "n_keyframes": 39,
+   "n_sweeps": 189,
+   "n_objects": 280,
+   "n_objects_car_ped_cyc": 234
+  },
+  {
+   "scene": "scene-0058",
+   "location": "singapore-onenorth",
+   "log": "n015-2018-07-24-11-22-45+0800",
+   "n_keyframes": 39,
+   "n_sweeps": 191,
+   "n_objects": 370,
+   "n_objects_car_ped_cyc": 189
+  },
+  {
+   "scene": "scene-0059",
+   "location": "singapore-onenorth",
+   "log": "n015-2018-07-24-11-22-45+0800",
+   "n_keyframes": 41,
+   "n_sweeps": 190,
+   "n_objects": 314,
+   "n_objects_car_ped_cyc": 233
+  },
+  {
+   "scene": "scene-0060",
+   "location": "singapore-onenorth",
+   "log": "n015-2018-07-24-11-22-45+0800",
+   "n_keyframes": 40,
+   "n_sweeps": 190,
+   "n_objects": 133,
+   "n_objects_car_ped_cyc": 109
+  },
+  {
+   "scene": "scene-0061",
+   "location": "singapore-onenorth",
+   "log": "n015-2018-07-24-11-22-45+0800",
+   "n_keyframes": 39,
+   "n_sweeps": 185,
+   "n_objects": 1332,
+   "n_objects_car_ped_cyc": 456
+  },
+  {
+   "scene": "scene-0062",
+   "location": "boston-seaport",
+   "log": "n008-2018-08-01-15-52-19-0400",
+   "n_keyframes": 39,
+   "n_sweeps": 189,
+   "n_objects": 220,
+   "n_objects_car_ped_cyc": 106
+  },
+  {
+   "scene": "scene-0063",
+   "location": "boston-seaport",
+   "log": "n008-2018-08-01-15-52-19-0400",
+   "n_keyframes": 39,
+   "n_sweeps": 190,
+   "n_objects": 410,
+   "n_objects_car_ped_cyc": 377
+  },
+  {
+   "scene": "scene-0064",
+   "location": "boston-seaport",
+   "log": "n008-2018-08-01-15-52-19-0400",
+   "n_keyframes": 40,
+   "n_sweeps": 190,
+   "n_objects": 546,
+   "n_objects_car_ped_cyc": 487
+  },
+  {
+   "scene": "scene-0065",
+   "location": "boston-seaport",
+   "log": "n008-2018-08-01-15-52-19-0400",
+   "n_keyframes": 40,
+   "n_sweeps": 192,
+   "n_objects": 450,
+   "n_objects_car_ped_cyc": 286
+  },
+  {
+   "scene": "scene-0066",
+   "location": "boston-seaport",
+   "log": "n008-2018-08-01-15-52-19-0400",
+   "n_keyframes": 39,
+   "n_sweeps": 188,
+   "n_objects": 959,
+   "n_objects_car_ped_cyc": 241
+  },
+  {
+   "scene": "scene-0067",
+   "location": "boston-seaport",
+   "log": "n008-2018-08-01-15-52-19-0400",
+   "n_keyframes": 40,
+   "n_sweeps": 189,
+   "n_objects": 627,
+   "n_objects_car_ped_cyc": 265
+  },
+  {
+   "scene": "scene-0068",
+   "location": "boston-seaport",
+   "log": "n008-2018-08-01-15-52-19-0400",
+   "n_keyframes": 39,
+   "n_sweeps": 189,
+   "n_objects": 284,
+   "n_objects_car_ped_cyc": 197
+  },
+  {
+   "scene": "scene-0069",
+   "location": "boston-seaport",
+   "log": "n008-2018-08-01-15-52-19-0400",
+   "n_keyframes": 40,
+   "n_sweeps": 188,
+   "n_objects": 260,
+   "n_objects_car_ped_cyc": 164
+  },
+  {
+   "scene": "scene-0070",
+   "location": "boston-seaport",
+   "log": "n008-2018-08-01-15-52-19-0400",
+   "n_keyframes": 40,
+   "n_sweeps": 194,
+   "n_objects": 368,
+   "n_objects_car_ped_cyc": 166
+  },
+  {
+   "scene": "scene-0071",
+   "location": "boston-seaport",
+   "log": "n008-2018-08-01-15-52-19-0400",
+   "n_keyframes": 40,
+   "n_sweeps": 192,
+   "n_objects": 334,
+   "n_objects_car_ped_cyc": 104
+  },
+  {
+   "scene": "scene-0072",
+   "location": "boston-seaport",
+   "log": "n008-2018-08-01-15-52-19-0400",
+   "n_keyframes": 40,
+   "n_sweeps": 191,
+   "n_objects": 163,
+   "n_objects_car_ped_cyc": 133
+  },
+  {
+   "scene": "scene-0073",
+   "location": "boston-seaport",
+   "log": "n008-2018-08-01-15-52-19-0400",
+   "n_keyframes": 40,
+   "n_sweeps": 190,
+   "n_objects": 306,
+   "n_objects_car_ped_cyc": 215
+  },
+  {
+   "scene": "scene-0074",
+   "location": "boston-seaport",
+   "log": "n008-2018-08-01-15-52-19-0400",
+   "n_keyframes": 40,
+   "n_sweeps": 187,
+   "n_objects": 413,
+   "n_objects_car_ped_cyc": 384
+  },
+  {
+   "scene": "scene-0075",
+   "location": "boston-seaport",
+   "log": "n008-2018-08-01-15-52-19-0400",
+   "n_keyframes": 39,
+   "n_sweeps": 186,
+   "n_objects": 316,
+   "n_objects_car_ped_cyc": 252
+  },
+  {
+   "scene": "scene-0076",
+   "location": "boston-seaport",
+   "log": "n008-2018-08-01-15-52-19-0400",
+   "n_keyframes": 40,
+   "n_sweeps": 188,
+   "n_objects": 142,
+   "n_objects_car_ped_cyc": 102
+  }
+ ],
+ "files": {
+  "gt_dir": "outputs\\20261114T042908Z_v12_nusc_gt",
+  "cache_dir": "outputs\\20261114T042529Z_v12_nusc_cache",
+  "objects_csv": {
+   "path": "outputs\\20261114T042908Z_v12_nusc_gt\\objects.csv",
+   "rows": 29498,
+   "sha256": "0403b0c1ff74628d85c835738e7e5f4af4b5ee177a738a4893b69e1063fc7785"
+  },
+  "tracks_csv": {
+   "path": "outputs\\20261114T042908Z_v12_nusc_gt\\tracks.csv",
+   "rows": 29498,
+   "sha256": "6d4dbd55d092bd3cd177a201cd8886405a0d2999bf1729af1fbfff31ba06dcec"
+  },
+  "slim_meta_json": {
+   "sha256": "f1d66620bff1f4d42b125895e68d06deb64878eda5359aa6db4bf37cb20b32f9"
+  },
+  "sanity_json": {
+   "sha256": "1e180319b6e0c32a6193b49f098c9b65b33a3fd5ffc60bcf8378f1ff574713a0"
+  },
+  "cache": {
+   "det": "f6186cf421348734d4127a6cb2e528405c3dfa1228c6aa4452af2f1b548c23b7",
+   "lanes": "9317f301b6d39f96d38c16ee1f7925e6179a6b91a1fb507440220fd6b81c357b",
+   "images": "070615881d6ae496ba0e3fc5415dd004900d2da8f53f76248703990613df4d0d"
+  },
+  "cache_images": 19471,
+  "cache_images_by_split_kind": {
+   "train/key": 2462,
+   "train/sweep": 11736,
+   "val/key": 914,
+   "val/sweep": 4359
+  }
+ },
+ "models": {
+  "yolo": {
+   "onnx": "D:\\adas\\Pipeline-material\\models\\object\\d1_rfs_960.onnx",
+   "sha256": "c8572071ccf1db29f4fac9289880b935651f9b3232686660de626a5490170833",
+   "imgsz": 960,
+   "conf": 0.1,
+   "iou": 0.7,
+   "classes": {
+    "0": "pedestrian",
+    "1": "rider",
+    "2": "car",
+    "3": "truck",
+    "4": "bus",
+    "5": "train",
+    "6": "motorcycle",
+    "7": "bicycle",
+    "8": "traffic light",
+    "9": "traffic sign"
+   },
+   "bdd_to_kitti": {
+    "pedestrian": "Pedestrian",
+    "rider": "Cyclist",
+    "bicycle": "Cyclist",
+    "motorcycle": "Cyclist",
+    "car": "Car",
+    "truck": "Truck",
+    "bus": "Truck",
+    "train": "Tram"
+   },
+   "provider": "ultralytics onnxruntime (device 0)",
+   "dets_per_image_mean": 17.596322736377175
+  },
+  "lane": {
+   "onnx": "D:\\FPTUNIVERSITY\\Do_an\\07_KHANG_PIPELINE_HANDOFF\\models\\lane_onnx\\clrnet-r18.onnx",
+   "sha256": "a6f17c53c9da9046323502399e3b6f126623f724295f3fdca4c0c05d68c9f2d4",
+   "runtime": "D:\\FPTUNIVERSITY\\Do_an\\07_KHANG_PIPELINE_HANDOFF\\repo\\Ph\u00e2n chia\\Integration_Triet_Khang\\runtime\\lane_runtime.py",
+   "runtime_sha256": "36974650de09b26c86eb1d1bc8b19878c97e93ed60eaa0dbf481bf2d099ce533",
+   "provider": "CUDAExecutionProvider",
+   "frac_images_with_lanes": 0.6090596271377947,
+   "lanes_per_image_mean": 1.3579682604899594
+  }
+ },
+ "class_mapping": {
+  "note": "KITTI has no Van/Tram counterpart in nuScenes (vans/SUVs are vehicle.car); DistFormer classes = Car, Pedestrian, Cyclist",
+  "nuscenes_to_kitti_like": {
+   "vehicle.car": "Car",
+   "vehicle.truck": "Truck",
+   "vehicle.bus.*": "Bus",
+   "vehicle.trailer": "Trailer",
+   "vehicle.construction": "ConstrVeh",
+   "human.pedestrian.{adult,child,construction_worker,police_officer}": "Pedestrian",
+   "vehicle.bicycle, vehicle.motorcycle": "Cyclist (the vehicle box; attribute cycle.with_rider kept in objects.csv attrs)",
+   "movable_object.barrier, traffic_cone, other categories": "Other"
+  },
+  "bdd_to_kitti_like": {
+   "pedestrian": "Pedestrian",
+   "rider": "Cyclist",
+   "bicycle": "Cyclist",
+   "motorcycle": "Cyclist",
+   "car": "Car",
+   "truck": "Truck",
+   "bus": "Truck",
+   "train": "Tram"
+  }
+ },
+ "gt_definitions": {
+  "camera": "CAM_FRONT, image 1600x900, intrinsics per calibrated_sensor",
+  "rows": "one per annotation whose 3D box projects into the image with positive clipped area",
+  "z_center": "camera Z of the 3D box centre, camera frame at CAM_FRONT time (paper protocol: Li et al. 2022 via export_kitti.py)",
+  "z_center_lidartime": "same but exactly the export_kitti convention (LiDAR-time ego pose + camera extrinsics)",
+  "df_exact": "DistFormer-style: keyframe LIDAR_TOP points inside the 3D box (convex hull of 8 corners, as dtt.v11.gt_lidar), ascending global height, index int(0.1*N), camera Z of that point at CAM_FRONT time; -1 if empty",
+  "z_near": "min over the 8 corners of camera Z (near face)",
+  "trunc": "1 - clipped/unclipped area of the tight 2D box (box edges clipped at Z=0.1 m)",
+  "ttc_gt": "Z_near_smooth / closing speed; Z_near_j taken in the camera frame of keyframe j; local LS fit over <=5 consecutive keyframes (quadratic if 5, linear if 3-4); defined only if closing speed >= 0.5 m/s and every near-face Z in the window > 0.1 m",
+  "ego_speed": "can_bus pose |vel| (50 Hz) interpolated; cross-checks vehicle_monitor (km/h) and ego_pose finite difference"
+ },
+ "camera": {
+  "camera_height_m": {
+   "unique": [
+    1.495,
+    1.511
+   ],
+   "n_unique": 2,
+   "median": 1.51095763913
+  },
+  "horizon_row_median_px": {
+   "median": 484.3626678204781,
+   "min": 480.7083599739136,
+   "max": 484.3626678204781
+  },
+  "cy_median_px": 491.5070657929476,
+  "fx_median_px": 1266.417203046554
+ },
+ "devkit_reference": {
+  "scripts/export_kitti.py": {
+   "default_camera": "L59 cam_name='CAM_FRONT' (one camera only); lidar_name='LIDAR_TOP' L60; image size hard-coded (1600, 900) L92",
+   "gt_transform": "L117-136 boxes taken from the LIDAR_TOP sample_data (get_sample_data(lidar_token, BoxVisibility.NONE) L212): global -> ego pose AT LIDAR TIME -> lidar frame; then velo_to_cam = ego_to_cam(cam calibrated_sensor) @ lid_to_ego (L128-136) -> the camera/LiDAR timestamp offset is ignored; R0_rect = identity",
+   "label_filters": "L223-226 keep only the 10 nuScenes detection classes (category_to_detection_name); L216-220 truncated=0.0 and occluded=0 for ALL objects ('cannot be exactly reproduced'); NO visibility filter, NO min-LiDAR-points filter; L234-235 drop a box only if project_kitti_box_to_image returns None",
+   "gt_distance": "KITTI label location Z = box.center[2] of the box in the (unrectified == rectified) camera frame (utils/kitti.py L121-152, box_to_string L408-412): Z of the 3D box centre (bottom-centre shift is along y only, Z unchanged)"
+  },
+  "utils/kitti.py": {
+   "box_nuscenes_to_kitti": "L121-152 (rotate by kitti_to_nu_lidar_inv, velo_to_cam rot/trans, +h/2 along y)",
+   "project_kitti_box_to_image": "L155-192: corners with Z>0 only (L173; no clipping at the camera plane), tight min/max of projected corners, crop to image (L182-186; note the y1 crop uses imsize[0], a devkit typo), None if the cropped box is empty"
+  },
+  "eval/detection/utils.py": {
+   "category_to_detection_name": "L7-34: barrier, bicycle, bus (bendy+rigid), car, construction_vehicle, motorcycle, pedestrian (adult/child/construction_worker/police_officer), traffic_cone, trailer, truck; everything else -> None"
+  }
+ },
+ "sanity": {
+  "frac_empty_lidar_all": 0.17041986027267178,
+  "z_center_minus_lidartime_median_abs_m": 0.22303403778107622,
+  "tracks": {
+   "static_dzdt_smooth_closing_minus_ego_speed_median_abs": 0.1322945702152971,
+   "static_dzdt_smooth_closing_minus_ego_speed_p90_abs": 0.9295244468544511,
+   "ttc_smooth_vs_central_fd_rel_diff_median": 0.00898053052168427,
+   "ttc_smooth_vs_central_fd_rel_diff_p90": 0.056092492844547835
+  }
+ }
+}

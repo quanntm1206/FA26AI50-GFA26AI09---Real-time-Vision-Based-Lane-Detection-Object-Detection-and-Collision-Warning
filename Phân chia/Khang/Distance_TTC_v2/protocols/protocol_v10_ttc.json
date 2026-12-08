@@ -1,0 +1,134 @@
+{
+  "name": "v10 object TTC with image cues (OX-M phone / OX-P PC / OX-MP), locked before B1-eval and K-40 are scored",
+  "date_utc": "2026-11-10",
+  "plan": "~/.claude/plans/t-m-ki-m-v-x-y-keen-finch.md (approved 2026-11-10); deviations listed below",
+  "data": {
+    "B1": "KITTI Tracking D1 (YOLOv8s BDD) tracks of ADAS_Pipeline_v1 E1, GT = nearest-face TTC (v8 rows); eval sequences = config v8.kf.eval_sequences; 0018/0019 never used",
+    "B2": "KITTI Scene Flow 2015 K-40 (scenes 0,5,...,195), objects = obj_map instances >= 200 px, GT = median log(d0/d1)"
+  },
+  "selection_done_on": [
+    "Tracking dev sequences (OX-M train: dev minus 0005/0008; holdout 0005/0008)",
+    "K-160 (analysis only)"
+  ],
+  "ox_m": {
+    "backbone": "mobilenetv4_conv_small.e2400_r224_in1k (holdout MiD 126.1 vs efficientnet_lite0 140.7, seed 17)",
+    "runs": {
+      "s17": "outputs/20261110T115702Z_ttcnet_mobilenetv4_conv_small_s17",
+      "s29": "outputs/20261110T125312Z_ttcnet_mobilenetv4_conv_small_s29",
+      "s41": "outputs/20261110T133049Z_ttcnet_mobilenetv4_conv_small_s41"
+    },
+    "deployed_seed": "s17 (best holdout MiD of the three seeds, chosen before eval)",
+    "export": "outputs/20261110T123018Z_ttcnet_export (fp32 + int8 backbone-only, holdout MiD 126.1 / 127.5, 3.1 / 2.6 ms 1 thread)"
+  },
+  "cue_runs": {
+    "oxm": "outputs/20261110T115702Z_ttcnet_mobilenetv4_conv_small_s17",
+    "oxm29": "outputs/20261110T125312Z_ttcnet_mobilenetv4_conv_small_s29",
+    "oxm41": "outputs/20261110T133049Z_ttcnet_mobilenetv4_conv_small_s41",
+    "tpcv": "outputs/20261110T110653Z_exp_p5_tpcv_kitti_tracking",
+    "p3d": "outputs/20261110T102035Z_exp_p3_driving_tracking"
+  },
+  "methods": {
+    "OX-M": {
+      "cue": "oxm",
+      "sigma_scale": 0.5,
+      "sigma_floor": 0.01,
+      "gaps": [
+        1,
+        2
+      ]
+    },
+    "OX-M-s29": {
+      "cue": "oxm29",
+      "sigma_scale": 0.5,
+      "sigma_floor": 0.01,
+      "gaps": [
+        1,
+        2
+      ]
+    },
+    "OX-M-s41": {
+      "cue": "oxm41",
+      "sigma_scale": 0.5,
+      "sigma_floor": 0.01,
+      "gaps": [
+        1,
+        2
+      ]
+    },
+    "OX-P": {
+      "cue": "tpcv",
+      "sigma_scale": 2.0,
+      "sigma_floor": 0.004,
+      "gaps": [
+        1
+      ]
+    },
+    "OX-MP": {
+      "cues": [
+        {
+          "cue": "oxm",
+          "sigma_scale": 0.5,
+          "sigma_floor": 0.01,
+          "gaps": [
+            1,
+            2
+          ]
+        },
+        {
+          "cue": "tpcv",
+          "sigma_scale": 2.0,
+          "sigma_floor": 0.004,
+          "gaps": [
+            1
+          ]
+        }
+      ]
+    }
+  },
+  "dev_results": "outputs/20261110T124102Z_ttc_v10_dev (log outputs/logs/dev_v10.log): MiD EKF-h 93.5, OX-M 58.7, OX-P 54.7, OX-MP 47.1; OX-M is in-sample on 6/8 dev sequences; no P3-driving (synthetic-only) config passed the dev rule, so only its raw cue is scored",
+  "baselines": [
+    "P0-box-ratio",
+    "LS5",
+    "EKF-h (v8 locked params)",
+    "raw cues oxm/tpcv/p3d (single pair, k=1)"
+  ],
+  "sf15": {
+    "dense": {
+      "p3_kitti": "outputs/20261110T101722Z_exp_p3_kitti_sf15",
+      "p3_driving": "outputs/20261110T101915Z_exp_p3_driving_sf15",
+      "p4_scaleflowpp_demo": "outputs/20261110T102050Z_exp_p4_demo_sf15",
+      "p5_tpcv_kitti": "outputs/20261110T102427Z_exp_p5_tpcv_kitti_sf15"
+    },
+    "oxm": {
+      "s17": "outputs/20261110T115702Z_ttcnet_mobilenetv4_conv_small_s17",
+      "s29": "outputs/20261110T125312Z_ttcnet_mobilenetv4_conv_small_s29",
+      "s41": "outputs/20261110T133049Z_ttcnet_mobilenetv4_conv_small_s41"
+    },
+    "pixel_mid_k40_reproduced_before_lock": {
+      "p3_kitti": 73.6,
+      "p3_driving": 168.84,
+      "p4_scaleflowpp_demo": 171.17,
+      "p5_tpcv_kitti": 39.29
+    }
+  },
+  "gates_ox_vs_ekf_h_on_B1_eval": {
+    "G1": "paired MiD (method - EKF-h) CI95 upper < 0",
+    "G2": "TTC bin 0-3 s MiD not worse than EKF-h",
+    "G3": "false events / h (hysteresis) <= EKF-h",
+    "G4": "latency: OX-M int8 <= 5 ms / pair (1 thread CPU), OX-P <= 30 ms / frame GPU",
+    "G5": "OX-M int8 - fp32 holdout MiD <= 2"
+  },
+  "paper_claim_rule": "'better than paper' only on K-40 object level against methods re-run on the same objects; quoted paper numbers are marked as quoted",
+  "leakage_notes": [
+    "TPCV-KITTI checkpoint (cscv_kitti_42.08.pth) was fine-tuned on KITTI SF K-160: 18 of its scenes are near-duplicates of frames of B1 eval sequences (44 of dev). Eval reports a sensitivity analysis without frames within +-10 of any SF2015 match (sensitivity_margin_frames).",
+    "P3 exp-kitti-train has the same K-160 exposure; it is used on SF2015 only.",
+    "B1-eval sequences were already used for the v8 EKF-h decision (Moderate evidence); K-40 is clean for every model of the group (OX-M never saw SF2015)."
+  ],
+  "sensitivity_margin_frames": 10,
+  "deviations_from_plan": [
+    "OX-P is the public TPCV (CVPR 2023) KITTI checkpoint from the ScaleFlow++ repo, NOT re-fine-tuned: the ScaleFlow++ Demo checkpoint is a different, general model (K-40 pixel MiD 171) and a re-fine-tune without the 18 eval-matching scenes was not done; the exposure is handled by the sensitivity analysis instead.",
+    "VTID2 crops were not used in OX-M stage 1 (CCTV domain, v8 showed it does not transfer); stage 1 = KITTI Object D1 only.",
+    "OX-M crop windows on SF2015 use a frame-11 box from the GT-flow-warped mask (oracle tracker), the counterpart of the oracle mask given to the dense methods.",
+    "A sigma floor grid (added in quadrature) was added to the dev search after the first dev run showed the MAD-based std of dense cues ignores per-object bias."
+  ]
+}

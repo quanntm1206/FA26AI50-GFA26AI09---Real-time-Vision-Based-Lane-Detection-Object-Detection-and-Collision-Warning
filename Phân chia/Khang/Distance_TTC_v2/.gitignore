@@ -1,0 +1,10 @@
+outputs/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.mp4
+report/report.html
+report/report.pdf
+01_research/papers/*.pdf
+.claude/
+report/khoa_luan.html

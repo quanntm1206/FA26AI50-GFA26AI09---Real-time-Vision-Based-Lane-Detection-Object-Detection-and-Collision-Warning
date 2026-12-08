@@ -1,0 +1,200 @@
+{
+  "backbone": "efficientnet_lite0.ra_in1k",
+  "seed": 17,
+  "use_stage1": true,
+  "train_sequences": [
+    "0000",
+    "0001",
+    "0002",
+    "0003",
+    "0006",
+    "0007"
+  ],
+  "holdout_sequences": [
+    "0005",
+    "0008"
+  ],
+  "n_pairs_train": 10264,
+  "n_pairs_holdout": 3637,
+  "holdout_mid_net": 140.7463860547042,
+  "holdout_mid_box_ratio": 408.54582228594995,
+  "holdout_mid_by_k": {
+    "1": 109.36284467583266,
+    "2": 173.27210559126138
+  },
+  "sigma_scale": 1.3372914703279153,
+  "best_epoch_stage2": 8,
+  "log": [
+    {
+      "epoch": 0,
+      "train_nll": -1.775032133575923,
+      "skipped_batches": 0,
+      "val_mid": 390.5601822272715,
+      "sec": 169.58585166931152
+    },
+    {
+      "epoch": 1,
+      "train_nll": -2.6833313615658345,
+      "skipped_batches": 0,
+      "val_mid": 320.84538790689663,
+      "sec": 131.22172331809998
+    },
+    {
+      "epoch": 2,
+      "train_nll": -2.844027096644426,
+      "skipped_batches": 0,
+      "val_mid": 317.60179550193163,
+      "sec": 129.8320345878601
+    },
+    {
+      "epoch": 3,
+      "train_nll": -2.933588743974001,
+      "skipped_batches": 0,
+      "val_mid": 361.59353633848286,
+      "sec": 129.59396600723267
+    },
+    {
+      "epoch": 4,
+      "train_nll": -2.9989804231967683,
+      "skipped_batches": 0,
+      "val_mid": 258.30442770132333,
+      "sec": 128.56534242630005
+    },
+    {
+      "epoch": 5,
+      "train_nll": -3.06185198479738,
+      "skipped_batches": 0,
+      "val_mid": 286.097593353282,
+      "sec": 120.8653621673584
+    },
+    {
+      "epoch": 6,
+      "train_nll": -3.17628299120145,
+      "skipped_batches": 0,
+      "val_mid": 263.4130079178977,
+      "sec": 106.38021492958069
+    },
+    {
+      "epoch": 7,
+      "train_nll": -3.219429973226327,
+      "skipped_batches": 0,
+      "val_mid": 271.15561264281286,
+      "sec": 107.31763577461243
+    },
+    {
+      "epoch": 0,
+      "train_nll": -2.33990870565176,
+      "skipped_batches": 0,
+      "val_mid": 213.2407738182276,
+      "sec": 68.79676747322083
+    },
+    {
+      "epoch": 1,
+      "train_nll": -3.0603518337011337,
+      "skipped_batches": 0,
+      "val_mid": 166.47968036203088,
+      "sec": 53.92406249046326
+    },
+    {
+      "epoch": 2,
+      "train_nll": -3.2841140210628508,
+      "skipped_batches": 0,
+      "val_mid": 172.83828949966977,
+      "sec": 51.927623987197876
+    },
+    {
+      "epoch": 3,
+      "train_nll": -3.3886967569589617,
+      "skipped_batches": 0,
+      "val_mid": 146.16554555348085,
+      "sec": 52.060713052749634
+    },
+    {
+      "epoch": 4,
+      "train_nll": -3.518884739279747,
+      "skipped_batches": 0,
+      "val_mid": 150.31645588762714,
+      "sec": 51.95031261444092
+    },
+    {
+      "epoch": 5,
+      "train_nll": -3.5407224148511887,
+      "skipped_batches": 0,
+      "val_mid": 153.69725706254152,
+      "sec": 52.13002943992615
+    },
+    {
+      "epoch": 6,
+      "train_nll": -3.587706384062767,
+      "skipped_batches": 0,
+      "val_mid": 143.27426745319283,
+      "sec": 52.43979835510254
+    },
+    {
+      "epoch": 7,
+      "train_nll": -3.6153663486242293,
+      "skipped_batches": 0,
+      "val_mid": 146.43375659374735,
+      "sec": 52.305084466934204
+    },
+    {
+      "epoch": 8,
+      "train_nll": -3.6403500586748123,
+      "skipped_batches": 0,
+      "val_mid": 140.7463860547042,
+      "sec": 52.44491648674011
+    },
+    {
+      "epoch": 9,
+      "train_nll": -3.6854607105255126,
+      "skipped_batches": 0,
+      "val_mid": 149.25469982315855,
+      "sec": 52.529813051223755
+    },
+    {
+      "epoch": 10,
+      "train_nll": -3.750159704685211,
+      "skipped_batches": 0,
+      "val_mid": 145.4020253025399,
+      "sec": 52.323091983795166
+    },
+    {
+      "epoch": 11,
+      "train_nll": -3.782141721248627,
+      "skipped_batches": 0,
+      "val_mid": 145.3333196224128,
+      "sec": 52.147533655166626
+    }
+  ],
+  "smoke": false,
+  "stage1": {
+    "n_objects": 13549,
+    "excluded_object_frames": 980,
+    "epoch_size": 40000,
+    "best_val_mid": 258.30442770132333,
+    "best_epoch": 4
+  },
+  "_meta": {
+    "argv": [
+      "scripts/77_train_ttcnet.py",
+      "--backbone",
+      "efficientnet_lite0.ra_in1k",
+      "--seed",
+      "17",
+      "--workers",
+      "6"
+    ],
+    "seed": 17,
+    "config_sha256": "fa22a7af8d5d88ebfc2fc6f4e84bc51a7295b3d8ff3209bafbe086898dcc3759",
+    "utc_time": "2026-11-10T12:25:15.390707+00:00",
+    "n_samples": 10264,
+    "inputs_used": {
+      "sf15_overlap": "20261110T100447Z_sf15_overlap (newest, not pinned)",
+      "split": "outputs\\20261028T060159Z_split"
+    },
+    "git": {
+      "commit": "d3efc9d65dfc0d3078dbefe7a79548a3f1af2ef2",
+      "dirty": false
+    }
+  }
+}

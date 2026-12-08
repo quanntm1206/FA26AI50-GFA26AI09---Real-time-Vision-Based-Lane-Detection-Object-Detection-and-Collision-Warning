@@ -1,0 +1,419 @@
+{
+  "protocol": "locked before scoring Object days D2, D4 and the Tracking test sequences",
+  "split": "D:\\FPTUNIVERSITY\\Do_an\\Distance_TTC_v2\\outputs\\20261028T060159Z_split\\split.json",
+  "object_days": {
+    "D2": {
+      "n_images": 770,
+      "true": [
+        707.0493,
+        604.0814,
+        180.5066
+      ],
+      "status": "ok",
+      "f": 647.0162116708708,
+      "cx": 571.9876842041888,
+      "cy": 169.0776235410549,
+      "rel_err_f": -0.08490650981357195,
+      "f_ci95": [
+        633.758514276776,
+        660.5128092662218
+      ],
+      "single_coverage": 0.02987012987012987,
+      "seconds": 296.780877828598
+    },
+    "D4": {
+      "n_images": 296,
+      "true": [
+        718.856,
+        607.1928,
+        185.2157
+      ],
+      "status": "no_solution",
+      "f": NaN,
+      "cx": NaN,
+      "cy": NaN,
+      "rel_err_f": null,
+      "f_ci95": null,
+      "single_coverage": 0.006756756756756757,
+      "seconds": 67.04832601547241
+    }
+  },
+  "tracking": {
+    "0003": {
+      "true_f": 721.5377,
+      "n_frames": 144,
+      "twoview": {
+        "status": "too_few_pairs",
+        "f": NaN,
+        "cx": NaN,
+        "cy": NaN,
+        "f_ci95": [
+          NaN,
+          NaN
+        ],
+        "n_turning": 0,
+        "rel_err_f": null
+      },
+      "fused": {
+        "status": "too_few_pairs",
+        "f": NaN,
+        "source": "twoview",
+        "rel_err_f": null
+      },
+      "seconds": 13.0787992477417
+    },
+    "0005": {
+      "true_f": 721.5377,
+      "n_frames": 297,
+      "twoview": {
+        "status": "too_few_pairs",
+        "f": NaN,
+        "cx": NaN,
+        "cy": NaN,
+        "f_ci95": [
+          NaN,
+          NaN
+        ],
+        "n_turning": 0,
+        "rel_err_f": null
+      },
+      "fused": {
+        "status": "too_few_pairs",
+        "f": NaN,
+        "source": "twoview",
+        "rel_err_f": null
+      },
+      "seconds": 29.147835969924927
+    },
+    "0006": {
+      "true_f": 721.5377,
+      "n_frames": 270,
+      "twoview": {
+        "status": "unstable",
+        "f": 543.0006550384716,
+        "cx": 596.5545372200089,
+        "cy": 177.31387476042892,
+        "f_ci95": [
+          475.1169911004296,
+          666.1640040704198
+        ],
+        "n_turning": 48,
+        "rel_err_f": -0.24743966248960858
+      },
+      "fused": {
+        "status": "unstable",
+        "f": NaN,
+        "source": "twoview",
+        "rel_err_f": null
+      },
+      "seconds": 61.26294445991516
+    },
+    "0007": {
+      "true_f": 721.5377,
+      "n_frames": 800,
+      "twoview": {
+        "status": "ok",
+        "f": 696.834258901613,
+        "cx": 609.3932823030276,
+        "cy": 176.43496086674526,
+        "f_ci95": [
+          689.0780343222958,
+          704.3517569910464
+        ],
+        "n_turning": 306,
+        "rel_err_f": -0.03423721462979268
+      },
+      "fused": {
+        "status": "ok",
+        "f": 696.834258901613,
+        "source": "twoview",
+        "rel_err_f": -0.03423721462979268
+      },
+      "seconds": 252.1344027519226
+    },
+    "0008": {
+      "true_f": 721.5377,
+      "n_frames": 390,
+      "twoview": {
+        "status": "too_few_pairs",
+        "f": NaN,
+        "cx": NaN,
+        "cy": NaN,
+        "f_ci95": [
+          NaN,
+          NaN
+        ],
+        "n_turning": 11,
+        "rel_err_f": null
+      },
+      "fused": {
+        "status": "too_few_pairs",
+        "f": NaN,
+        "source": "twoview",
+        "rel_err_f": null
+      },
+      "seconds": 23.858752965927124
+    },
+    "0010": {
+      "true_f": 721.5377,
+      "n_frames": 294,
+      "twoview": {
+        "status": "too_few_pairs",
+        "f": NaN,
+        "cx": NaN,
+        "cy": NaN,
+        "f_ci95": [
+          NaN,
+          NaN
+        ],
+        "n_turning": 1,
+        "rel_err_f": null
+      },
+      "fused": {
+        "status": "too_few_pairs",
+        "f": NaN,
+        "source": "twoview",
+        "rel_err_f": null
+      },
+      "seconds": 20.62263822555542
+    },
+    "0011": {
+      "true_f": 721.5377,
+      "n_frames": 373,
+      "twoview": {
+        "status": "unstable",
+        "f": NaN,
+        "cx": NaN,
+        "cy": NaN,
+        "f_ci95": [
+          NaN,
+          NaN
+        ],
+        "n_turning": 26,
+        "rel_err_f": null
+      },
+      "fused": {
+        "status": "unstable",
+        "f": NaN,
+        "source": "twoview",
+        "rel_err_f": null
+      },
+      "seconds": 28.313728094100952
+    },
+    "0012": {
+      "true_f": 721.5377,
+      "n_frames": 78,
+      "twoview": {
+        "status": "too_few_pairs",
+        "f": NaN,
+        "cx": NaN,
+        "cy": NaN,
+        "f_ci95": [
+          NaN,
+          NaN
+        ],
+        "n_turning": 1,
+        "rel_err_f": null
+      },
+      "fused": {
+        "status": "too_few_pairs",
+        "f": NaN,
+        "source": "twoview",
+        "rel_err_f": null
+      },
+      "seconds": 5.673295974731445
+    },
+    "0014": {
+      "true_f": 707.0493,
+      "n_frames": 106,
+      "twoview": {
+        "status": "unstable",
+        "f": 661.0769103939892,
+        "cx": 609.7555825845238,
+        "cy": 185.08495326862115,
+        "f_ci95": [
+          596.895424681021,
+          737.4185508129247
+        ],
+        "n_turning": 49,
+        "rel_err_f": -0.0650200624001902
+      },
+      "fused": {
+        "status": "unstable",
+        "f": NaN,
+        "source": "twoview",
+        "rel_err_f": null
+      },
+      "seconds": 39.47494292259216
+    },
+    "0015": {
+      "true_f": 707.0493,
+      "n_frames": 376,
+      "twoview": {
+        "status": "too_few_pairs",
+        "f": NaN,
+        "cx": NaN,
+        "cy": NaN,
+        "f_ci95": [
+          NaN,
+          NaN
+        ],
+        "n_turning": 0,
+        "rel_err_f": null
+      },
+      "fused": {
+        "status": "too_few_pairs",
+        "f": NaN,
+        "source": "twoview",
+        "rel_err_f": null
+      },
+      "seconds": 25.17540979385376
+    },
+    "0016": {
+      "true_f": 707.0493,
+      "n_frames": 209,
+      "twoview": {
+        "status": "too_few_pairs",
+        "f": NaN,
+        "cx": NaN,
+        "cy": NaN,
+        "f_ci95": [
+          NaN,
+          NaN
+        ],
+        "n_turning": 1,
+        "rel_err_f": null
+      },
+      "fused": {
+        "status": "too_few_pairs",
+        "f": NaN,
+        "source": "twoview",
+        "rel_err_f": null
+      },
+      "seconds": 16.4790198802948
+    },
+    "0017": {
+      "true_f": 707.0493,
+      "n_frames": 145,
+      "twoview": {
+        "status": "too_few_pairs",
+        "f": NaN,
+        "cx": NaN,
+        "cy": NaN,
+        "f_ci95": [
+          NaN,
+          NaN
+        ],
+        "n_turning": 0,
+        "rel_err_f": null
+      },
+      "fused": {
+        "status": "too_few_pairs",
+        "f": NaN,
+        "source": "twoview",
+        "rel_err_f": null
+      },
+      "seconds": 13.174194812774658
+    },
+    "0018": {
+      "true_f": 718.3351,
+      "n_frames": 339,
+      "twoview": {
+        "status": "too_few_pairs",
+        "f": NaN,
+        "cx": NaN,
+        "cy": NaN,
+        "f_ci95": [
+          NaN,
+          NaN
+        ],
+        "n_turning": 0,
+        "rel_err_f": null
+      },
+      "fused": {
+        "status": "too_few_pairs",
+        "f": NaN,
+        "source": "twoview",
+        "rel_err_f": null
+      },
+      "seconds": 36.75963258743286
+    },
+    "0019": {
+      "true_f": 718.3351,
+      "n_frames": 1059,
+      "twoview": {
+        "status": "unstable",
+        "f": NaN,
+        "cx": NaN,
+        "cy": NaN,
+        "f_ci95": [
+          NaN,
+          NaN
+        ],
+        "n_turning": 108,
+        "rel_err_f": null
+      },
+      "fused": {
+        "status": "unstable",
+        "f": NaN,
+        "source": "twoview",
+        "rel_err_f": null
+      },
+      "seconds": 95.2458484172821
+    },
+    "0020": {
+      "true_f": 718.856,
+      "n_frames": 837,
+      "twoview": {
+        "status": "unstable",
+        "f": NaN,
+        "cx": NaN,
+        "cy": NaN,
+        "f_ci95": [
+          NaN,
+          NaN
+        ],
+        "n_turning": 132,
+        "rel_err_f": null
+      },
+      "fused": {
+        "status": "unstable",
+        "f": NaN,
+        "source": "twoview",
+        "rel_err_f": null
+      },
+      "seconds": 52.68386125564575
+    }
+  },
+  "single_pooled_days": {
+    "coverage": 0.02345215759849906,
+    "median_abs_rel": 0.3168686613818906,
+    "share_within_5pct": 0.12
+  },
+  "seq_abs_rel": {
+    "0007": 0.03423721462979268
+  },
+  "coverage_tracking": {
+    "returned": 1,
+    "total": 15
+  },
+  "g6": null,
+  "day_abs_rel": [
+    0.08490650981357195
+  ],
+  "gates": {
+    "G1": "FAIL",
+    "G2": "FAIL",
+    "G3": "FAIL",
+    "G6": "NOT EVALUATED"
+  },
+  "_meta": {
+    "argv": [
+      "scripts/41_focal_eval.py"
+    ],
+    "seed": 17,
+    "config_sha256": "e2aece8a44b1bb0227a331f749cbf5d2e45eab2563fb67a336150b8601c85ce5",
+    "utc_time": "2026-11-03T14:32:51.147977+00:00",
+    "n_samples": null
+  }
+}

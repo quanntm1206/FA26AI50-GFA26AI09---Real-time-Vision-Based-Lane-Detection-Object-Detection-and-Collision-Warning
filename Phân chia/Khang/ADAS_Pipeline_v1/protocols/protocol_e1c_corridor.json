@@ -1,0 +1,40 @@
+{
+  "experiment": "E1c",
+  "status": "locked before scoring the candidates",
+  "branch": "exp/range-v4",
+  "question": "With near-face priors, which lateral rule restores the fixed corridor without losing the distance gain?",
+  "mechanism": "X_hat = (u - c_x) * Z_hat / f_x. KITTI X_gt is the 3D box centre, Z_near is smaller than Z_centre, so X_hat shrinks toward 0 and more objects enter the corridor.",
+  "already_seen": "Pooled FCW of L0 and of the old prior (outputs/20261030T104806Z_e1near). The candidates L1, L2 and W have not been scored.",
+  "data": {
+    "source": "per-object rows of outputs/20261030T104806Z_e1near (D1 + ByteTrack, no detector re-run)",
+    "sequences": ["0000", "0001", "0002", "0003", "0005", "0006", "0007", "0008", "0010", "0011", "0012", "0014", "0015", "0016", "0017", "0020"],
+    "excluded": {"sequences": ["0018", "0019"], "reason": "overlap Test D3"}
+  },
+  "candidates": {
+    "L0": "near prior, X_hat from Z_near, half width 1.75 m (current branch)",
+    "L1": "near prior for range; X_hat from the old centre prior H_eff, half width 1.75 m. Must equal the old-prior FCW exactly (sanity check)",
+    "L2": "near prior for range; X_hat from Z_near + d[class], half width 1.75 m",
+    "W": "L0 with half width chosen from the grid by leave-one-sequence-out, maximising F1 against gt_near on the other 15 sequences"
+  },
+  "d_by_class_m": {
+    "values": {"Car": 1.945, "Van": 2.36, "Truck": 5.405, "Pedestrian": 0.37, "Cyclist": 0.895, "Tram": 7.605},
+    "source": "half_l_median of Distance_TTC_v2/outputs/20261030T094659Z_audit_accuracy (KITTI Object train minus holdout); not fitted on Tracking"
+  },
+  "width_grid_m": [1.25, 1.35, 1.45, 1.55, 1.65, 1.75],
+  "metrics": {
+    "primary": "precision, recall, false alert object-frames per minute against gt_near (same definitions as scripts/20_e1_near_reference.py)",
+    "secondary": ["same metrics against gt_center", "lateral MAE |X_hat - X_gt| and signed mean of |X_hat| - |X_gt| on rows with z_near <= 40 m and |X_gt| <= 5.25 m"],
+    "uncertainty": "bootstrap over sequences, 2000 resamples, seed 17; paired differences L2-L0, L2-L1"
+  },
+  "decision_rule": {
+    "order": "Prefer the rule that tunes nothing on Tracking",
+    "L2_adopted_if": "false alerts per minute <= L0 AND recall >= L1 recall - 0.02 AND lateral MAE <= L1 lateral MAE",
+    "otherwise": "L1",
+    "W_replaces_the_choice_only_if": "leave-one-sequence-out false alerts per minute <= 0.8 x the choice AND recall >= the choice - 0.02"
+  },
+  "limits": [
+    "Few alert object-frames (108 GT alerts against gt_near), so point differences may sit inside the bootstrap interval; report that as unresolved, not as a gain",
+    "Lane gate, lead-only, cut-in, THW and the Android app are not re-run in E1c",
+    "No clean Tracking test set: exploratory within the camera KITTI"
+  ]
+}

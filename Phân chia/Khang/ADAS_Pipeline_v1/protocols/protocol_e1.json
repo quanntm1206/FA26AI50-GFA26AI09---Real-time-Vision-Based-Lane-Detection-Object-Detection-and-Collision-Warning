@@ -1,0 +1,33 @@
+{
+  "name": "E1 — end-to-end pipeline on KITTI Tracking (18 sequences)",
+  "written_utc": "2026-10-28 (before any E1 run; file is hashed into every E1 output)",
+  "question": "Does the integrated pipeline (D1 detector + ByteTrack + V2 distance + scale-change TTC + ego corridor) keep the TTC/warning quality of the Task 2 depth module (YOLOv10s), and does the ego corridor reduce warnings on objects outside the ego path?",
+  "status_of_data": "KITTI Tracking was used in Task 2 only to REPORT TTC (no parameter was fitted on it). Nothing in E1 is tuned on it: all settings come from config.yaml as frozen before the run. E1 is descriptive.",
+  "fixed_settings": {
+    "detector": "D1 yolov8s_best.pt sha f5d7772f, imgsz 960, conf 0.25, ByteTrack (ultralytics default bytetrack.yaml), half precision",
+    "reference_detector": "YOLOv10s (07_KHANG_PIPELINE_HANDOFF/models/yolov10s_best.pt), imgsz 640, conf 0.25 — cached tracks of Distance_TTC_v2 run 20261028T060251Z_ttc_yolo",
+    "priors": "Distance_TTC_v2 outputs/20261028T060235Z_distance_val_yolo/priors_eff.json (V2)",
+    "ttc": "fps 10, window 5, scale-change, warn 2.7 s, critical 1.5 s, min_closing 0.5 m/s, evaluated on GT TTC in (0, 10] s",
+    "gt_association": "per-frame greedy one-to-one IoU >= 0.5 to GT boxes passing the Distance_TTC_v2 filter (same code: scripts/04_run_ttc.py yolo_table)",
+    "corridor_fixed": "|X| <= 1.75 m, X = (u - c_x) * Z_hat / f_x",
+    "corridor_lane": "box bottom-centre between CLRNet ego boundaries (line fit on lower 40 % of each lane); frames without ego lane fall back to the fixed rule",
+    "gt_in_path": "|X_gt| <= 1.75 m from the KITTI 3D label of the matched GT object"
+  },
+  "metrics": {
+    "M1": "TTC scale-change MAE / median abs error / coverage (all matched object-frames)",
+    "M2": "Recall of GT Warning+Critical (3x3 level confusion)",
+    "M3": "Distance AbsRel and MAE of Z_hat on matched object-frames",
+    "M4": "Paired D1 vs YOLOv10s on GT object-frames matched by BOTH detectors: difference in TTC abs error and Z abs-rel error, 95 % CI by bootstrap over the 18 sequences (cluster bootstrap, 2000 resamples, seed 17)",
+    "M5": "Alert precision / recall for 3 gates (none, fixed, lane): predicted alert = level >= Warning AND in_path(gate); GT alert = GT level >= Warning AND gt_in_path. CIs by sequence bootstrap.",
+    "M6": "Lane availability: share of frames where the lane corridor rule was used (ego lane found)"
+  },
+  "decision_rules": {
+    "D1_vs_YOLOv10s": "Report as 'no worse' only if the upper 95 % CI of (D1 - YOLOv10s) TTC abs error is <= +0.10 s; 'better' only if the upper CI < 0; otherwise 'not shown'.",
+    "corridor": "Report the lane corridor as helpful only if its alert precision CI lower bound exceeds the 'none' gate precision point estimate AND its recall point estimate is >= 0.90 x the 'none' recall. KITTI is out of domain for the lane model (CULane-trained, KITTI aspect), so a negative result is reported as such, not tuned."
+  },
+  "known_limits": [
+    "KITTI object-frames that no detector matched are not in M1/M5 (as in the Task 2 depth report).",
+    "TTC GT uses the same 5-frame window on GT depth, so short tracks have no GT TTC.",
+    "bus/motorcycle/bicycle have no own KITTI prior (mapped to Truck/Cyclist); KITTI has very few of them."
+  ]
+}

@@ -1,0 +1,18 @@
+@page { size: A4; margin: 18mm 16mm 18mm 16mm; }
+body { font-family: "Times New Roman", "Cambria", serif; font-size: 11.5pt; line-height: 1.42; color: #111; max-width: 178mm; margin: 0 auto; }
+h1 { font-size: 17pt; margin: 1.2em 0 0.5em; border-bottom: 1.5px solid #333; padding-bottom: 3px; page-break-before: auto; }
+h1:first-of-type { text-align: center; border: none; font-size: 19pt; }
+h2 { font-size: 13.5pt; margin: 1.1em 0 0.4em; }
+h3 { font-size: 12pt; margin: 0.9em 0 0.3em; }
+p { text-align: justify; margin: 0.4em 0; }
+table { border-collapse: collapse; width: 100%; font-size: 9.6pt; margin: 0.5em 0 0.9em; page-break-inside: avoid; }
+th, td { border: 1px solid #888; padding: 3px 5px; vertical-align: top; }
+th { background: #e9edf2; }
+img { max-width: 100%; display: block; margin: 0.5em auto 0.1em; page-break-inside: avoid; }
+figure { margin: 0.6em 0 1em; page-break-inside: avoid; }
+figcaption { font-size: 9.6pt; text-align: center; font-style: italic; margin-top: 0.2em; }
+blockquote { border-left: 3px solid #999; margin: 0.6em 0; padding: 0.2em 0.8em; background: #f6f6f6; font-size: 10.5pt; }
+code { font-family: Consolas, monospace; font-size: 9.5pt; }
+pre { background: #f4f4f4; padding: 6px 8px; font-size: 9.2pt; }
+hr { border: none; border-top: 1px solid #bbb; margin: 1em 0; }
+header#title-block-header { display: none; }
