@@ -6,18 +6,44 @@ build-backend = "setuptools.build_meta"
 name = "adas-baselines"
 version = "0.1.0"
 description = "Shared contracts and artifact utilities for reproducible ADAS baselines"
-requires-python = ">=3.10"
-dependencies = []
+# 3.10 is kept for envs/{carla-windows,depth,detection}.yml; CI and envs/lane.yml use 3.11.
+requires-python = ">=3.10,<3.13"
+# Imported by src/ and the analysis scripts the tests cover (import scan 2026-12-08). Pins = versions CI was green with.
+dependencies = [
+  "numpy==2.4.6",
+  "opencv-contrib-python-headless==4.13.0.92",
+  "Pillow==12.2.0",
+  "onnxruntime==1.26.0",
+  "pandas==3.1.2",
+  "psutil==7.2.2",
+  "scipy==1.17.1",
+  "PyYAML==6.0.4",
+  "requests==2.34.2",
+]
 
 [project.optional-dependencies]
 cvat = ["cvat-sdk==2.76.0"]
-reports = ["python-docx==1.2.0"]
+reports = ["python-docx==1.2.0", "openpyxl==3.1.5"]
 lane-demo = [
   "Flask==3.1.3",
   "numpy==2.4.6",
   "onnxruntime==1.26.0",
   "opencv-contrib-python-headless==4.13.0.92",
   "Pillow==12.2.0",
+]
+
+# Training / depth / detection code: install torch from envs/*.yml (CUDA build), not from PyPI here.
+torch = ["torch", "torchvision"]
+# Everything the test suite imports except torch.
+dev = [
+  "pytest==9.2.0",
+  "python-docx==1.2.0",
+  "openpyxl==3.1.5",
+  "Flask==3.1.3",
+  "matplotlib==3.10.9",
+  "scikit-learn==1.9.1",
+  "onnx==1.23.2",
+  "reportlab==4.5.1",
 ]
 
 [project.scripts]
@@ -32,3 +58,8 @@ where = ["src"]
 [tool.pytest.ini_options]
 pythonpath = ["src"]
 testpaths = ["tests"]
+markers = [
+  "needs_data: reads datasets, weights or run folders that are not in git (skipped by default)",
+  "needs_torch: imports torch/torchvision/ultralytics (skipped when not installed)",
+]
+addopts = "-m 'not needs_data'"
