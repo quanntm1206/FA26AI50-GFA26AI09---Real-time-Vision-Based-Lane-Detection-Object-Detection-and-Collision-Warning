@@ -1,0 +1,60 @@
+{
+  "source_run": "outputs\\20261110T115702Z_ttcnet_mobilenetv4_conv_small_s17",
+  "backbone": "mobilenetv4_conv_small.e2400_r224_in1k",
+  "crop": 128,
+  "opset": 17,
+  "calib_n": 300,
+  "calib_candidates": {
+    "MinMax": {
+      "holdout_mid": 149.492542845906
+    },
+    "Percentile": {
+      "holdout_mid": 149.14782048150133
+    },
+    "Entropy": {
+      "holdout_mid": 149.492542845906
+    }
+  },
+  "calib_chosen": "Percentile",
+  "holdout_mid": {
+    "torch": 126.13138192539817,
+    "fp32": 126.13138322557924,
+    "int8": 149.14782048150133
+  },
+  "max_abs_fp32_vs_torch": 3.337860107421875e-06,
+  "size_mb": {
+    "fp32": 2.1809120178222656,
+    "int8": 0.6721878051757812
+  },
+  "latency_ms_1thread": {
+    "fp32": {
+      "median": 3.131299978122115,
+      "p90": 3.4353499650023878
+    },
+    "int8": {
+      "median": 2.2001999896019697,
+      "p90": 2.388240012805909
+    }
+  },
+  "gates": {
+    "G4_latency": true,
+    "G5_int8_dmid": false
+  },
+  "sigma_scale": 1.1319153363848518,
+  "_meta": {
+    "argv": [
+      "scripts/82_export_ttcnet.py",
+      "--run",
+      "outputs/20261110T115702Z_ttcnet_mobilenetv4_conv_small_s17"
+    ],
+    "seed": 17,
+    "config_sha256": "fa22a7af8d5d88ebfc2fc6f4e84bc51a7295b3d8ff3209bafbe086898dcc3759",
+    "utc_time": "2026-11-10T12:29:54.367758+00:00",
+    "n_samples": null,
+    "inputs_used": {},
+    "git": {
+      "commit": "d3efc9d65dfc0d3078dbefe7a79548a3f1af2ef2",
+      "dirty": false
+    }
+  }
+}

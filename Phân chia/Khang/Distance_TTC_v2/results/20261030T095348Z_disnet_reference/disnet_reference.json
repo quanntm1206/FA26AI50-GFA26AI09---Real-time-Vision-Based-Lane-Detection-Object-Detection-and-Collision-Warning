@@ -1,0 +1,94 @@
+{
+  "test_drop": {
+    "test_label_rows_dropped": 2749,
+    "test_frames_dropped": 358,
+    "banned_day": "D3",
+    "label_rows_used": 49116,
+    "kept_objects": 21193,
+    "near_excluded_z_near_below_min_z": 0,
+    "near_excluded_by_split": {
+      "train": 0,
+      "val": 0
+    },
+    "splits_present": [
+      "train",
+      "val"
+    ],
+    "days_present": [
+      "D1",
+      "D2",
+      "D4"
+    ]
+  },
+  "training": {
+    "near_17": {
+      "epochs": 74,
+      "best_holdout_abs_rel": 0.06714475154876709
+    },
+    "near_29": {
+      "epochs": 88,
+      "best_holdout_abs_rel": 0.06846781820058823
+    },
+    "near_41": {
+      "epochs": 51,
+      "best_holdout_abs_rel": 0.06990954279899597
+    },
+    "center_17": {
+      "epochs": 74,
+      "best_holdout_abs_rel": 0.06336910277605057
+    },
+    "center_29": {
+      "epochs": 45,
+      "best_holdout_abs_rel": 0.06582310050725937
+    },
+    "center_41": {
+      "epochs": 51,
+      "best_holdout_abs_rel": 0.06638458371162415
+    }
+  },
+  "class_mean_dims": {
+    "Car": [
+      1.5359249786871272,
+      1.633143222506394,
+      3.8961662404092072
+    ],
+    "Cyclist": [
+      1.726963746223565,
+      0.5672205438066465,
+      1.7812537764350453
+    ],
+    "Pedestrian": [
+      1.723103448275862,
+      0.6072819472616633,
+      0.7296450304259634
+    ],
+    "Tram": [
+      3.4981932773109246,
+      2.4238235294117647,
+      17.946428571428573
+    ],
+    "Truck": [
+      3.1093617021276594,
+      2.600812379110251,
+      10.370773694390715
+    ],
+    "Van": [
+      2.1796719457013576,
+      1.8964027149321268,
+      5.089864253393665
+    ]
+  },
+  "n_fit": 15017,
+  "n_holdout": 2514,
+  "n_val": 3662,
+  "note": "target = the reference distance; features and recipe as scripts/03 (B2).",
+  "_meta": {
+    "argv": [
+      "scripts/12b_disnet_reference.py"
+    ],
+    "seed": 17,
+    "config_sha256": "0c8dcf56db2db9dd4a9bc5bd864bf3b45246c4c3635741ad5a3fcab3ca958323",
+    "utc_time": "2026-10-30T09:54:26.999137+00:00",
+    "n_samples": 15017
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "opened_utc": "2026-11-12T14:27:11Z",
+  "opening": "v11 step 1, amendment A1 (re-scoring of unchanged baselines against DistFormer-exact GT df_exact)",
+  "protocol_commit": "20d8f8b01c32b942d0ffd77df0f5e65d5474f5b4",
+  "head_before_lock": "20d8f8b01c32b942d0ffd77df0f5e65d5474f5b4",
+  "purpose": "score B1, V2-M, V2-M-L, FUc, B2e, FUc-L, B2e-L (fits unchanged, train only) with GT boxes and YOLO boxes against df_exact via scripts/92_v11_baselines_A1.py --eval-split val; one run",
+  "val_ids_sha256": "657ac4bcc1e156e5b106a4ca18e1f88e012787ea1d2b5d0adeea97fee903fa86",
+  "note": "val labels were already opened once in step 1 (VAL_OPENED_v11_step1.json); A1 is a GT-definition correction and is declared as such in protocol_v11_A1.json"
+}

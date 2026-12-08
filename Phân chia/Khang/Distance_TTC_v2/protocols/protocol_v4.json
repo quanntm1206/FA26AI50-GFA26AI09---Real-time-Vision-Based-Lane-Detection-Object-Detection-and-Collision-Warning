@@ -1,0 +1,476 @@
+{
+  "locked_utc": "2026-10-30T10:14:55.958966+00:00",
+  "config_sha256": "0c8dcf56db2db9dd4a9bc5bd864bf3b45246c4c3635741ad5a3fcab3ca958323",
+  "selected_on": "Object Val (D2+D4), YOLO boxes, near reference; hyper-parameters on holdout",
+  "cand": {
+    "method": "S1",
+    "base_features": "S1",
+    "feature_names": [
+      "log(h/fy)",
+      "log(w/fx)",
+      "w/h"
+    ],
+    "target": "log(Z/Z_G)",
+    "hyperparameters": {
+      "C": 100,
+      "epsilon": 0.01,
+      "gamma": "scale",
+      "gamma_value": 0.3333333333333337
+    },
+    "n_support_vectors": 13057,
+    "fit_set": "train frames minus holdout, filtered objects, GT boxes + GT class",
+    "fit_reference": "near",
+    "files": {
+      "npz": {
+        "path": "outputs/20261030T100556Z_select_on_val/cand_near.npz",
+        "sha256": "b2823bc50723ce237e8f10b1021d7ded3d60df93efc17ab335b46c46ee2bd243"
+      },
+      "geometry": {
+        "path": "outputs/20261030T100556Z_select_on_val/cand_geometry.json",
+        "sha256": "0eb22c962a66082ba1aebfbbeb47c74cc9076a69b641edb6faf8650302ef952a"
+      }
+    }
+  },
+  "comparator": "V2-M",
+  "comparator_definition": "class effective height H fitted against the near reference on the same fit set",
+  "selection_rule": {
+    "candidates": [
+      "P0",
+      "P1",
+      "S1",
+      "S2",
+      "S3",
+      "YOLOFIT"
+    ],
+    "rule": "lowest Val AbsRel (near, YOLO boxes); a method with fewer features within tie_margin of the best wins",
+    "tie_margin": 0.0005,
+    "val_abs_rel": {
+      "P0": 0.08875033540220315,
+      "P1": 0.0818479781884377,
+      "S1": 0.0821131546635599,
+      "S2": 0.08363525182350266,
+      "S3": 0.1453243199503947,
+      "YOLOFIT": 0.08880432776185736
+    },
+    "n_features": {
+      "P0": 6,
+      "P1": 4,
+      "S1": 3,
+      "S2": 9,
+      "S3": 11,
+      "YOLOFIT": 3
+    }
+  },
+  "primary_endpoint": {
+    "metric": "AbsRel(CAND) - AbsRel(V2-M)",
+    "reference": "near",
+    "detector": "YOLOv10s + ByteTrack, IoU >= 0.5",
+    "bootstrap": "cluster bootstrap over dHash near-duplicate components (Object frames, Test day excluded)",
+    "bootstrap_n": 10000,
+    "val_estimate": {
+      "est": -0.0010297780884794688,
+      "lo": -0.001955422674678437,
+      "hi": -9.864016736023707e-05
+    },
+    "description": "delta AbsRel CAND - V2-M, near, YOLO boxes, LODO pooled (folds D1, D2, D4), dHash-cluster bootstrap",
+    "evidence": "lodo"
+  },
+  "gates": {
+    "G1": {
+      "rule": "95 % CI of the primary endpoint lies entirely below 0",
+      "evidence": "pooled LODO"
+    },
+    "G2": {
+      "rule": "point estimate of the primary endpoint <= -g2_min_improvement",
+      "g2_min_improvement": 0.005,
+      "evidence": "pooled LODO"
+    },
+    "G3": {
+      "rule": "CAND beats V2-M in at least g3_min_folds leave-one-day-out folds (days D1, D2, D4)",
+      "g3_min_folds": 2,
+      "evidence": "LODO folds"
+    },
+    "G4": {
+      "rule": "RC(CAND) / RC(V2-M) <= g4_rc_ratio_max on Tracking tracks",
+      "g4_rc_ratio_max": 1.1,
+      "evidence": "secondary Tracking set; NOT EVALUATED if tracking_secondary_available is false"
+    },
+    "G5": {
+      "rule": "TTC MAE of CAND dist-diff <= TTC MAE of V2-M + g5_ttc_mae_margin_s",
+      "g5_ttc_mae_margin_s": 0.05,
+      "evidence": "secondary Tracking set; NOT EVALUATED if tracking_secondary_available is false"
+    },
+    "G6": {
+      "rule": "p95 latency per object (numpy, CPU) <= g6_p95_ms_per_object",
+      "g6_p95_ms_per_object": 1.0,
+      "val_measured_p95_ms": 0.8984449972558649
+    }
+  },
+  "secondary": [
+    "AbsRel by distance bin",
+    "AbsRel by class",
+    "delta10 and signed bias",
+    "center-reference table",
+    "TTC MAE scale-change and dist-diff",
+    "Warning+Critical recall",
+    "R5 +-1/2 px sensitivity",
+    "R6 refit stability"
+  ],
+  "lodo_rule": "Tracking sequences with a near-duplicate frame share above 0.01 are excluded; if fewer than 3 sequences or fewer than 2000 objects remain, leave-one-day-out on the Object benchmark becomes the primary evidence",
+  "confirmation_sequences": {
+    "kept": [
+      "0016",
+      "0017",
+      "0020"
+    ],
+    "excluded": [
+      {
+        "seq": "0000",
+        "reasons": [
+          "Object Train (D1) near-duplicate share 0.117 > 0.01"
+        ]
+      },
+      {
+        "seq": "0001",
+        "reasons": [
+          "Object Train (D1) near-duplicate share 0.877 > 0.01"
+        ]
+      },
+      {
+        "seq": "0002",
+        "reasons": [
+          "Object Train (D1) near-duplicate share 0.876 > 0.01"
+        ]
+      },
+      {
+        "seq": "0003",
+        "reasons": [
+          "Object Train (D1) near-duplicate share 0.181 > 0.01"
+        ]
+      },
+      {
+        "seq": "0005",
+        "reasons": [
+          "Object Train (D1) near-duplicate share 0.946 > 0.01"
+        ]
+      },
+      {
+        "seq": "0006",
+        "reasons": [
+          "Object Train (D1) near-duplicate share 0.815 > 0.01"
+        ]
+      },
+      {
+        "seq": "0007",
+        "reasons": [
+          "Object Train (D1) near-duplicate share 0.501 > 0.01"
+        ]
+      },
+      {
+        "seq": "0008",
+        "reasons": [
+          "Object Train (D1) near-duplicate share 0.815 > 0.01"
+        ]
+      },
+      {
+        "seq": "0010",
+        "reasons": [
+          "Object Train (D1) near-duplicate share 0.718 > 0.01"
+        ]
+      },
+      {
+        "seq": "0011",
+        "reasons": [
+          "Object Train (D1) near-duplicate share 0.885 > 0.01"
+        ]
+      },
+      {
+        "seq": "0012",
+        "reasons": [
+          "Object Train (D1) near-duplicate share 1.000 > 0.01"
+        ]
+      },
+      {
+        "seq": "0014",
+        "reasons": [
+          "Object Train (D1) near-duplicate share 0.038 > 0.01"
+        ]
+      },
+      {
+        "seq": "0015",
+        "reasons": [
+          "Object Train (D1) near-duplicate share 0.019 > 0.01"
+        ]
+      },
+      {
+        "seq": "0018",
+        "reasons": [
+          "D3 near-duplicate share 0.664 > 0.01",
+          "calibration P2 equals the D3 P2"
+        ]
+      },
+      {
+        "seq": "0019",
+        "reasons": [
+          "D3 near-duplicate share 0.596 > 0.01",
+          "calibration P2 equals the D3 P2"
+        ]
+      }
+    ],
+    "overlaps_val": [
+      "0016",
+      "0017",
+      "0020"
+    ],
+    "shares": [
+      {
+        "seq": "0000",
+        "share_dup_train": 0.11688311688311688,
+        "share_dup_val": 0.0,
+        "share_dup_d3": 0.0,
+        "same_p2_d3": false,
+        "eligible_objects": 464
+      },
+      {
+        "seq": "0001",
+        "share_dup_train": 0.8769574944071589,
+        "share_dup_val": 0.0,
+        "share_dup_d3": 0.0,
+        "same_p2_d3": false,
+        "eligible_objects": 1583
+      },
+      {
+        "seq": "0002",
+        "share_dup_train": 0.8755364806866953,
+        "share_dup_val": 0.0,
+        "share_dup_d3": 0.0,
+        "same_p2_d3": false,
+        "eligible_objects": 745
+      },
+      {
+        "seq": "0003",
+        "share_dup_train": 0.18055555555555555,
+        "share_dup_val": 0.0,
+        "share_dup_d3": 0.0,
+        "same_p2_d3": false,
+        "eligible_objects": 246
+      },
+      {
+        "seq": "0005",
+        "share_dup_train": 0.9461279461279462,
+        "share_dup_val": 0.013468013468013467,
+        "share_dup_d3": 0.0,
+        "same_p2_d3": false,
+        "eligible_objects": 989
+      },
+      {
+        "seq": "0006",
+        "share_dup_train": 0.8148148148148148,
+        "share_dup_val": 0.0,
+        "share_dup_d3": 0.0,
+        "same_p2_d3": false,
+        "eligible_objects": 518
+      },
+      {
+        "seq": "0007",
+        "share_dup_train": 0.50125,
+        "share_dup_val": 0.0,
+        "share_dup_d3": 0.0,
+        "same_p2_d3": false,
+        "eligible_objects": 1617
+      },
+      {
+        "seq": "0008",
+        "share_dup_train": 0.8153846153846154,
+        "share_dup_val": 0.010256410256410256,
+        "share_dup_d3": 0.0,
+        "same_p2_d3": false,
+        "eligible_objects": 568
+      },
+      {
+        "seq": "0010",
+        "share_dup_train": 0.717687074829932,
+        "share_dup_val": 0.0,
+        "share_dup_d3": 0.0,
+        "same_p2_d3": false,
+        "eligible_objects": 660
+      },
+      {
+        "seq": "0011",
+        "share_dup_train": 0.8847184986595175,
+        "share_dup_val": 0.0,
+        "share_dup_d3": 0.0,
+        "same_p2_d3": false,
+        "eligible_objects": 1979
+      },
+      {
+        "seq": "0012",
+        "share_dup_train": 1.0,
+        "share_dup_val": 0.0,
+        "share_dup_d3": 0.0,
+        "same_p2_d3": false,
+        "eligible_objects": 205
+      },
+      {
+        "seq": "0014",
+        "share_dup_train": 0.03773584905660377,
+        "share_dup_val": 0.8301886792452831,
+        "share_dup_d3": 0.0,
+        "same_p2_d3": false,
+        "eligible_objects": 359
+      },
+      {
+        "seq": "0015",
+        "share_dup_train": 0.018617021276595744,
+        "share_dup_val": 0.9654255319148937,
+        "share_dup_d3": 0.0,
+        "same_p2_d3": false,
+        "eligible_objects": 1414
+      },
+      {
+        "seq": "0016",
+        "share_dup_train": 0.0,
+        "share_dup_val": 0.9090909090909091,
+        "share_dup_d3": 0.0,
+        "same_p2_d3": false,
+        "eligible_objects": 2884
+      },
+      {
+        "seq": "0017",
+        "share_dup_train": 0.0,
+        "share_dup_val": 0.7310344827586207,
+        "share_dup_d3": 0.0,
+        "same_p2_d3": false,
+        "eligible_objects": 801
+      },
+      {
+        "seq": "0018",
+        "share_dup_train": 0.0,
+        "share_dup_val": 0.0,
+        "share_dup_d3": 0.6637168141592921,
+        "same_p2_d3": true,
+        "eligible_objects": 995
+      },
+      {
+        "seq": "0019",
+        "share_dup_train": 0.0,
+        "share_dup_val": 0.0,
+        "share_dup_d3": 0.5958451369216242,
+        "same_p2_d3": true,
+        "eligible_objects": 5930
+      },
+      {
+        "seq": "0020",
+        "share_dup_train": 0.0,
+        "share_dup_val": 0.7634408602150538,
+        "share_dup_d3": 0.0,
+        "same_p2_d3": false,
+        "eligible_objects": 3626
+      }
+    ],
+    "not_scored_for_learned_methods": [
+      "0018",
+      "0019"
+    ],
+    "tracking_secondary_available": true,
+    "primary_evidence": "lodo",
+    "n_eligible_objects_kept": 7311,
+    "rule": "exclude if share of frames within Hamming 4 of a D3 frame or of an Object Train frame > 0.01, or if the calibration equals the D3 P2; overlap with Val is allowed and flagged",
+    "control_stats": {
+      "object_hash_recomputed_vs_saved_max_distance": 0,
+      "tracking_hash_vs_itself_max_distance": 0,
+      "blur5_distance_to_original": {
+        "max": 1,
+        "share_within_threshold": 1.0
+      },
+      "brightness_plus10_distance_to_original": {
+        "max": 3,
+        "share_within_threshold": 1.0
+      },
+      "consecutive_tracking_frames": {
+        "lag1": {
+          "median": 4.0,
+          "p90": 9.0,
+          "share_within_threshold": 0.6018674422164396
+        },
+        "lag10": {
+          "median": 15.0,
+          "p90": 27.0,
+          "share_within_threshold": 0.10846021032804898
+        }
+      },
+      "random_tracking_vs_object_pair": {
+        "median": 28.0,
+        "p1": 14.990000000000009,
+        "min": 0,
+        "share_within_threshold": 0.00095
+      },
+      "tracking_vs_object_min_distance_overall": {
+        "p0": 0.0,
+        "p5": 0.0,
+        "p25": 0.0,
+        "p50": 3.0,
+        "p75": 10.0,
+        "p100": 19.0,
+        "share_within_threshold": 0.5899862616394443,
+        "n_frames": 6551
+      }
+    },
+    "run": "20261030T102808Z_independence_tracking"
+  },
+  "_meta_step6": {
+    "argv": [
+      "scripts/12_select_on_val.py",
+      "--lock-protocol"
+    ],
+    "seed": 17,
+    "config_sha256": "0c8dcf56db2db9dd4a9bc5bd864bf3b45246c4c3635741ad5a3fcab3ca958323",
+    "utc_time": "2026-10-30T10:14:55.973989+00:00",
+    "n_samples": null
+  },
+  "primary_evidence": "lodo",
+  "tracking_secondary_available": true,
+  "amendments": [
+    {
+      "date": "2026-10-30",
+      "found": "Tracking sequences 0018 and 0019 were the only ones that passed the independence check against Object Train/Val, but they share the P2 calibration of the Test day D3 and are near-duplicates of D3 frames: 0018: 66% of frames near-duplicate of D3 (Test day), 0% vs Train; 0019: 60% of frames near-duplicate of D3 (Test day), 0% vs Train (Hamming <= 4, saved hashes of the split run only; no Test image or label was read).",
+      "numbers": {
+        "0018": {
+          "share_dup_d3": 0.6637168141592921,
+          "share_dup_train": 0.0,
+          "share_dup_val": 0.0,
+          "same_p2_d3": true
+        },
+        "0019": {
+          "share_dup_d3": 0.5958451369216242,
+          "share_dup_train": 0.0,
+          "share_dup_val": 0.0,
+          "same_p2_d3": true
+        }
+      },
+      "reason": "Scoring learned methods on these sequences would effectively reopen the Test split.",
+      "new_rules": [
+        "Tracking secondary set: exclude a sequence if its D3 near-duplicate share > 0.01, or its calibration equals the D3 P2, or its share vs Object Train (D1) > 0.01; overlap with Val is allowed and flagged overlaps_val.",
+        "primary_evidence = lodo: G1 and G2 use the pooled LODO delta (dHash-cluster bootstrap), G3 uses the LODO folds, G4, G5, G6 use the secondary Tracking set; Tracking distance deltas are secondary_descriptive.",
+        "If fewer than 3 sequences or 2000 eligible objects remain, tracking_secondary_available is false and G4/G5 are NOT EVALUATED, so CAND cannot be recommended.",
+        "scripts/14_confirm.py refuses to score 0018, 0019 or any sequence whose calibration equals the D3 P2.",
+        "primary_endpoint.bootstrap changed from 'cluster bootstrap over track ids' to dHash near-duplicate components."
+      ],
+      "statement": "written before any learned method was scored on Tracking; 0018 and 0019 are not scored for learned methods",
+      "earlier_use": "The earlier audit R4/A5 and the V2 TTC runs included 0018/0019 for geometric methods only and no selection used them.",
+      "tracking_secondary_available": true,
+      "n_sequences_kept": 3,
+      "n_eligible_objects_kept": 7311,
+      "run": "20261030T102808Z_independence_tracking"
+    }
+  ],
+  "_meta": {
+    "argv": [
+      "scripts/13_independence_tracking.py"
+    ],
+    "seed": 17,
+    "config_sha256": "f69d6fe238896124373e46463a1ad8a304cf4e60c8932500c651614f1839728e",
+    "utc_time": "2026-10-30T10:28:08.020583+00:00",
+    "n_samples": 6551
+  }
+}

@@ -1,0 +1,341 @@
+# Distance + TTC + Warning on KITTI — single source of truth for paths, seeds, priors, thresholds.
+# Paths are relative to the Do_an root (env DTT_ROOT overrides; default = parent of this folder).
+paths:
+  kitti_object: 03_KHANG_DEPTH_TTC/canonical/KITTI/Object/training
+  kitti_tracking: 00_SHARED_INTEGRATION/canonical/KITTI/Tracking/training
+  yolo_weights: 07_KHANG_PIPELINE_HANDOFF/models/yolov10s_best.pt
+  outputs: Distance_TTC_v2/outputs
+
+seed: 17
+seeds_disnet: [17, 29, 41]
+
+# Cleaning filter (KITTI "moderate"-like, applied to GT objects used for evaluation)
+filter:
+  classes: [Car, Van, Truck, Pedestrian, Cyclist, Tram]
+  min_box_h_px: 25
+  max_occluded: 1
+  max_truncated: 0.3
+  min_z_m: 1.0
+
+# Split: leak-free by recording day (frames sharing one calibration = one day)
+split:
+  train_frac: 0.70   # used only if a day must be cut; see src/dtt/split.py
+  holdout_frac: 0.15 # frames of the train day(s) kept aside for model selection
+
+# B1 — fixed "textbook" heights (m), NOT fitted on data
+prior_fixed_h:
+  Car: 1.50
+  Van: 2.00
+  Truck: 3.00
+  Tram: 3.50
+  Pedestrian: 1.75
+  Cyclist: 1.75
+
+yolo:
+  imgsz: 640
+  conf: 0.25
+  match_iou: 0.5
+
+disnet:
+  hidden: [100, 100, 100]
+  lr: 0.001
+  epochs: 200
+  batch: 256
+  optimizer: adam
+  patience: 20
+
+ttc:
+  fps: 10.0
+  window: 5            # frames for linear fit of z(t) / scale change
+  max_ttc_s: 10.0      # evaluate only GT TTC in (0, max_ttc_s]
+  warn_s: 2.7          # Warning if TTC <= warn_s   (configurable; see 01_research/papers.md)
+  critical_s: 1.5      # Critical if TTC <= critical_s
+  min_closing_mps: 0.5 # below this relative closing speed -> Safe (no TTC)
+
+bootstrap:
+  n: 2000
+
+# ---- added by distance part (00-03) ----
+paths_extra:
+  # v11 (DistFormer-comparable evaluation data)
+  kitti_object_v11: data/canonical/KITTI/Object/training      # calib, image_2, label_2, velodyne
+  kitti_tracking_v11: data/canonical/KITTI/Tracking/training  # image_02, label_02, calib, oxts
+  # v13 external test (Argoverse 2 Sensor val, ring_front_center + cuboids only; scripts/133)
+  argoverse2: data/argoverse2
+  carla_project: paper-tomas2023-trisim          # old project; its configs/runs.yaml names the CARLA row folders (read-only)
+  detections_cache: paper-tomas2023-trisim/outputs/20261020T091659Z_detections  # raw_dets.jsonl + summary.json (yolov10s, imgsz 640, conf 0.25)
+
+distance_bins_m: [0, 20, 40, 60]   # bins 0-20, 20-40, 40-60, >60
+
+# detector (BDD "broad") class -> KITTI class used to look up the prior height. Van has no detector class.
+yolo_to_kitti:
+  car: Car
+  truck: Truck
+  bus: Truck
+  person: Pedestrian
+  bicycle: Cyclist
+  motorcycle: Cyclist
+
+dup_check:
+  hamming_max: 4     # 8x8 dHash pairs with distance <= this count as near-duplicates
+
+edge_px: 3           # box within this many pixels of the image border -> at_image_edge
+
+# ---- ground-plane cue (V3) ----
+# KITTI camera height above road 1.65 m: Geiger et al., "Vision meets robotics: The KITTI dataset", IJRR 2013 (setup section).
+camera_height_m: 1.65
+horizon_offset_px: 0   # horizon row = c_y + this (camera assumed level)
+gp_min_px: 5           # ground-plane distance valid only if y_bottom - c_y - offset > this
+
+# ---- v4: audit of V2 and SVR improvement (protocols/protocol_v4.json locks the decisions) ----
+v4:
+  # Distance reference. near = nearest corner of the 3D box along the camera axis (collision distance); center = label Z.
+  primary_reference: near
+  fit_splits_exclude_day: D3     # the Test day is never read by v4 scripts (Test already opened twice)
+  audit:
+    baseline_stamp: "20261028T060235Z"   # run folders <stamp>_ablation_val / <stamp>_distance_val_yolo are the numbers R1 must reproduce
+    ratio_bins_m: [0, 10, 20, 30, 40, 60, 100]     # A1: Z*h/(f*H) per distance bin
+    ratio_classes: [Car, Van, Truck, Pedestrian]
+    a1_tolerance: 0.001
+    a1_expected:                                   # quick numbers from the first look: dim_h median, H centre, H near (m)
+      Car: [1.510, 1.712, 1.544]
+      Van: [2.045, 2.313, 2.053]
+      Truck: [2.850, 3.385, 2.881]
+      Tram: [3.610, 4.196, 3.629]
+      Pedestrian: [1.720, 1.762, 1.717]
+      Cyclist: [1.760, 1.824, 1.761]
+  svr:
+    C: [1, 10, 100]
+    epsilon_log: [0.01, 0.05, 0.1]   # target log(Z/Z_anchor)
+    epsilon_z: [0.5, 1.0]            # target Z in metres (paper P0/P1)
+    gamma: scale
+    stability_fits: 5                # R6: refits on 80% of the dHash clusters
+    stability_frac: 0.8
+    n_jobs: 4                        # parallel grid fits (joblib)
+    candidates: [P0, P1, S1, S2, S3] # CAND is chosen among these + the YOLO-fit variant of the best one
+    tie_margin: 0.0005               # a method with fewer features within this AbsRel of the best wins
+    latency_objects: 500             # single-object predictions timed for p50/p95
+  contour:                           # C method: box tightened around the Canny contour (constants of paper-tomas2023-trisim contour.py)
+    blur_ksize: 5
+    canny_low: 35
+    canny_high: 125
+    approx_eps_frac: 0.02
+    min_area_frac: 0.25
+  protocol_path: protocols/protocol_v4.json
+  carla:                             # 16: exploratory CARLA rows of the old project (read-only)
+    rows_keys: [carla_rows_dev, carla_rows_test, carla_rows_test_legacy]   # names in <carla_project>/configs/runs.yaml
+    required_columns: [bbox_xyxy, fx, fy, cx, cy, img_w, img_h, gt_nearest_m, broad_class, camera_id]
+    class_column: broad_class
+    reference_column: gt_nearest_m
+  repeatability:
+    r2_sizes: [1, 5, 10, 30, 100, 300, 1000]  # objects per class used to calibrate; 1 = the paper's single-reference calibration
+    r2_repeats: 500
+    r2_cv_target_pct: 2.0
+    rc_factor: 2.77              # repeatability coefficient = factor * sigma_within
+    jitter_px: [1, 2]            # R5
+  independence:
+    max_dup_frame_share: 0.01    # a Tracking sequence is excluded above this share of near-duplicate frames
+    min_sequences: 3             # below this (or min_objects) LODO becomes the primary evidence
+    min_objects: 2000
+  decision:
+    bootstrap_n: 10000
+    g2_min_improvement: 0.005
+    g3_min_folds: 2
+    g4_rc_ratio_max: 1.1
+    g5_ttc_mae_margin_s: 0.05
+    g6_p95_ms_per_object: 1.0
+
+# v5_focal: focal length + principal point from images only (src/dtt/focal, protocols/protocol_v5_focal.json).
+# Generic values chosen before looking at any KITTI result; no value below is derived from a KITTI calibration.
+v5_focal:
+  fov_min_deg: 20          # f search range = any camera with a 20-120 deg horizontal field of view
+  fov_max_deg: 120
+  n_starts: 7              # multi-start points (log-spaced over the f range)
+  lines:
+    min_len_frac: 0.03     # segment length >= this share of the image diagonal
+  vp:
+    n_vp: 3
+    n_iter: 300
+    inlier_deg: 2.0        # segment supports a VP within this angle; sigma of the angular fit = sin(inlier_deg)
+    min_support_frac: 0.05
+    min_segments: 6
+    vertical_deg: 20.0     # camera roughly upright
+  single:
+    min_sv_ratio: 0.001    # single image: refuse when the 3-equation system is near rank-deficient
+  twoview:
+    step_frames: 5         # pair = (t, t + step)
+    n_features: 3000
+    ratio: 0.8
+    ransac_px: 1.0
+    min_inliers: 60
+    min_rot_deg: 2.0       # pairs with less rotation carry (almost) no information on K (pure-translation degeneracy)
+    min_turning: 20
+    n_boot: 100
+    block: 10              # block bootstrap (consecutive pairs correlated)
+    max_ci_rel: 0.05       # refuse when the 95 % CI half-width exceeds 5 % of f
+  ba:                      # self-calibrating bundle adjustment over windows of a video (dtt.focal.ba)
+    kf_step: 2             # observations kept every 2nd frame (tracking runs on every frame)
+    max_corners: 1500
+    quality: 0.01
+    min_dist_frac: 0.008   # min corner distance as a share of the image diagonal
+    fb_px: 1.0             # KLT forward-backward check
+    ransac_px: 1.0
+    win_frames: 120        # non-overlapping windows (12 s at 10 Hz), placed greedily on the largest turns
+    min_win_frames: 40
+    min_track_len: 3       # keyframes
+    max_points: 2000
+    init_parallax_frac: 0.02
+    starts_fov_deg: [40, 70, 100]   # generic starts, best mean robust cost wins
+    huber_px: 1.0
+    outlier_px: 3.0
+    max_iter: 150          # Levenberg-Marquardt iterations per stage; a window that hits it is not used
+    min_rot_deg: 5.0       # window rotation (max over its frames vs the first)
+    max_win_sigma_rel: 0.05
+    max_ci_rel: 0.05       # combined 95 % half-width
+  dev:
+    object_day: D1         # tuning / sanity only
+    tracking_seqs: ["0000", "0001", "0002"]
+  test:
+    object_days: [D2, D4]  # D3 (Test) is never read
+    tracking_exclude: ["0000", "0001", "0002"]
+  seed: 17
+  bootstrap_n: 2000
+  equivariance:
+    scales: [0.6, 0.8, 1.25]
+    crop_px: 60            # crop this many columns from the left -> true cx moves by -60 px
+    max_scale_dev: 0.005
+    max_cx_dev_px: 2.0
+  gates:
+    g1_day_median_rel: 0.01
+    g2_seq_median_rel: 0.02
+    g2_seq_worst_rel: 0.05
+    g3_min_coverage: 0.30
+    g3_median_rel: 0.05
+
+# ---- v6: ground-plane + depth-model cues for V2-M, confirmed by ONE locked 3rd opening of Test D3 (protocols/protocol_v6.json) ----
+# Values chosen before any v6 result. The camera height / horizon / gp_min_px of V3 above are re-used.
+v6:
+  hf_home: D:/adas_work/hf   # Hugging Face cache on drive D (user request 2026-11-05); env DTT_HF_HOME overrides
+  fm_model: depth-anything/Depth-Anything-V2-Metric-Outdoor-Small-hf   # metric, fine-tuned on Virtual KITTI 2 only (model card)
+  fm_revision: fd2c22027eaf20374204f14099b8341e1925ad39   # HF commit used for the v6 runs (added 2026-11-06, after Test #3)
+  fm_batch: 8
+  fm_percentiles: [10, 25, 50]                   # percentile of depth inside the ROI
+  fm_rois:                                       # ROI as fractions of the box (x from centre, y from top)
+    inner: {x_half: 0.25, y0: 0.2, y1: 0.8}
+    lower: {x_half: 0.25, y0: 0.6, y1: 1.0}
+  min_det_box_h_px: 25                           # detections used for the frame scale (same as filter.min_box_h_px)
+  ss_min_objects: [1, 2, 3]                      # grid: other detections needed for the frame scale, else V2-M
+  gp_bottom_edge_px: 3                           # GP invalid when the box bottom is within this of the image bottom
+  sigma_z_bins_m: [0, 10, 20, 30, 40, 60, 100]   # bins for sigma(Z) = a + b*Z of each cue (robust std of log error)
+  sigma_min: 0.01
+  fm_nogo_absrel: 0.15                           # FM family NO-GO if FM > this on holdout AND SS is not below V2-M
+  tie_margin: 0.0005                             # within this AbsRel of the best, the simpler candidate wins
+  complexity_order: [GP, FU, GPc, FUc, FM, FMc, SS, FF, FFc, F3, F3c, GS] # simpler first (geometry before depth model)
+  decision:
+    bootstrap_n: 10000
+    g2_min_improvement: 0.005
+    g3_min_folds: 2
+    g4_near_bin_m: [0, 20]
+    g4_max_worse: 0.005
+    g5_p95_ms_per_object: 1.0
+  protocol_path: protocols/protocol_v6.json
+  test_lock: TEST_OPENED_3rd.json
+
+# ---- v8: vehicle body type (VTID2 classifier) -> class height; Kalman TTC (protocols/protocol_v8_*.json) ----
+v8:
+  vtid2_dir: data/Vehicle Type Image Dataset (Version 2) VTID2   # relative to the Do_an root
+  classes: [Hatchback, Other, Pickup, Seden, SUV]                # folder names (Seden = sedan, authors' spelling)
+  reject_classes: [Other]
+  dup_hamming_max: 6        # d=5-6 pairs were still the same vehicle (visual check), d>=7 mostly other vehicles
+  split_frac: {train: 0.70, val: 0.15, test: 0.15}
+  backbones: [mobilenetv4_conv_small.e2400_r224_in1k, efficientnet_lite0.ra_in1k]
+  img_size: 224
+  epochs: 30
+  batch: 64
+  lr: 0.001
+  weight_decay: 0.05
+  label_smoothing: 0.05
+  seeds: [17, 29, 41]
+  workers: 4
+  heights_path: protocols/vehicle_type_heights.json
+  apply_to_kitti_types: [Car, Van, Truck]   # KITTI label / detector classes the classifier is applied to (detector car + truck)
+  min_box_px: 25                            # below this the generic prior is used
+  tau_grid: [0.0, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+  crop_pad: 0.05                            # crop margin around the box (fraction of box size)
+  protocol_vtype: protocols/protocol_v8_vtype.json
+  export: {calib_n: 200, calib_methods: [MinMax, Percentile, Entropy], warmup: 20, runs: 300, g4_ms: 5.0}   # 74_export_vtype.py: int8 calibration images, latency loop, gate G4
+  protocol_ttc_kf: protocols/protocol_v8_ttc_kf.json
+  kf:                                     # Kalman TTC (src/dtt/ttc_kf.py); sigma_e / sigma_a chosen on dev sequences
+    sigma_e_grid: [0.75, 1.0, 1.5, 2.5]         # box edge noise (px)
+    sigma_a_grid: [3.0, 6.0, 10.0, 15.0, 25.0]         # relative acceleration (m/s^2) -> s_a = sigma_a / Z
+    sa_min: 0.05
+    sa_max: 1.0
+    sigma_l0: 0.05
+    sigma_r0: 0.5
+    gate_nis: 9.0
+    max_skips: 3
+    max_jump: 1.3
+    max_gap_s: 0.25
+    max_rT: 0.5
+    warn_off_s: 3.2
+    critical_off_s: 1.8
+    min_hold_s: 0.5
+    min_age: 5
+    alpha_beta: [0.36, 0.08]               # lambda ~ 0.1 steady-state gains (Kalata)
+    ema_gamma: 0.4
+    ls_windows: [5, 9]
+    dev_sequences: ["0000", "0001", "0002", "0003", "0005", "0006", "0007", "0008"]
+    eval_sequences: ["0010", "0011", "0012", "0014", "0015", "0016", "0017", "0020"]
+    max_onset_delay_increase_s: 0.2
+    event_window_before_s: 1.0             # amendment M2: predicted warning onset must fall in [GT onset - 1 s, last GT warning frame]
+
+# v10: object-level TTC with image cues (plan: .claude/plans/ -> Phụ lục H). Sequences/ KF params reuse v8.kf.
+v10:
+  sf15_dir: 00_SHARED_INTEGRATION/canonical/KITTI/SceneFlow2015     # KITTI Scene Flow 2015 (training 200 scenes)
+  third_party: D:/adas_work/third_party                               # env DTT_THIRD_PARTY overrides
+  venv_ttc_python: D:/adas_work/.venv_ttc/Scripts/python.exe          # env DTT_VENV_TTC overrides (ScaleFlow++ / expansion)
+  protocol: protocols/protocol_v10_ttc.json
+  dt: 0.1
+  gaps: [1, 2]                         # k of the image-cue pairs (t-k, t)
+  dhash_max_dist: 6                    # near-duplicate threshold (same as v8 VTID2 audit)
+  holdout_sequences: ["0005", "0008"]   # dev sequences kept aside for early stopping / temperature (by sequence)
+  net:                                 # OX-M Siamese crop scale net (src/dtt/ttcnet)
+    backbones: [mobilenetv4_conv_small.e2400_r224_in1k, efficientnet_lite0.ra_in1k]
+    crop: 128                          # crop side (px) after resize
+    crop_pad: 0.25                     # window = box scaled by (1 + pad), same size in both frames
+    min_box_px: 20
+    logtau_range: [-0.35, 0.12]        # synthetic stage: log tau sampled in this range
+    center_jitter: 0.06                # fraction of window size
+    size_jitter: 0.05                  # log-size jitter of the window (box height noise)
+    stage1_epochs: 8
+    stage2_epochs: 12
+    batch: 128
+    lr: 0.0006
+    seeds: [17, 29, 41]
+    gt_fit_half: 3                     # stage-2 GT: local quadratic fit of z_near over +-3 frames
+  cue:
+    sigma_floor: 0.004                 # min std of a log-tau measurement (net / dense)
+    sigma_scale_grid: [0.5, 1.0, 2.0, 4.0]   # multiplies the cue std, chosen on dev
+    sigma_floor_grid: [0.004, 0.01, 0.02, 0.04]   # per-object systematic error added in quadrature, chosen on dev
+    gate_nis: 9.0
+    core_shrink: 0.15                  # dense cues: box core = box shrunk by this fraction per side
+  export: {calib_n: 300, calib_methods: [MinMax, Percentile, Entropy], warmup: 20, runs: 300, g4_ms: 5.0, g5_dmid: 2.0}
+
+v13:                                   # OX-S scale-matching TTC net + Argoverse 2 external test (protocols/protocol_v13.json)
+  nusc_gt_run: outputs/20261114T042908Z_v12_nusc_gt   # v12 nuScenes GT (objects.csv, tracks.csv); train split -> OX-S training pairs
+  gaps: [1, 2, 3]                      # KITTI Tracking pair gaps k (10 Hz)
+  net:
+    backbone: mobilenetv4_conv_small.e2400_r224_in1k
+    crop_pad: 0.25
+    min_box_px: 20
+    logtau_range: [-0.38, 0.18]        # synthetic stage (inside the OX-S bin range [-0.40, 0.20])
+    center_jitter: 0.04
+    size_jitter: 0.04
+    stage1_epochs: 6
+    stage1_epoch_size: 40000
+    stage2_epochs: 10
+    synthetic_share: 0.33              # stage 2: fraction of synthetic pairs mixed into each epoch
+    batch: 128
+    lr: 0.0006
+    seeds: [17, 29, 41]
+    dev_noise_seed: 1234

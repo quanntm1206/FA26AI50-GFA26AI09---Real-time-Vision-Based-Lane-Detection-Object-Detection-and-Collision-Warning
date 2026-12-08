@@ -1,0 +1,39 @@
+{
+  "experiment": "v5_focal",
+  "status": "locked before scoring Object days D2, D4 and the Tracking test sequences",
+  "question": "Can f (and the principal point) be recovered from KITTI images alone, close to the calibrated P2[0,0], without any constant fitted to the answer?",
+  "rules_against_tricks": [
+    "dtt/focal reads no file and no calibration (test_focal_iac.py::test_package_never_reads_files_or_calibration)",
+    "f search range = generic 20-120 deg field of view; first two-view pass starts at a generic 90 deg FoV",
+    "no correction factor, no offset, no learned component; all values in config.yaml v5_focal were set before any KITTI result",
+    "the calibration is read only by the scoring scripts 40-43"
+  ],
+  "methods": {
+    "vp_single": "one image: 3 VPs -> exact IAC solve (dtt.focal.api.estimate_single)",
+    "vp_pooled": "all orthogonal VP pairs of one camera -> robust angular fit (iac.solve_angular)",
+    "twoview": "frame pairs (t, t+5) with rotation >= 2 deg -> joint (f, cx, cy) minimising the Mendonca-Cipolla cost; block bootstrap; refuse if CI half-width > 5 % or < 20 turning pairs"
+  },
+  "dev_findings_that_set_this_protocol": {
+    "source": "outputs/20261103T134508Z_focal_dev (Object D1 = 6057 images, Tracking 0000-0002)",
+    "vp_pooled_D1": "f 607.4 vs 721.54 (-15.8 %), cx 640.0 vs 609.6; convergence 1000/3000/6057 images: -14.7 / -17.7 / -15.8 % -> a bias, not noise",
+    "vp_cause": "with the TRUE K the vertical-horizontal pairs are LESS consistent (1684 pairs within 0.5 deg) than at the wrong K (1985); only 6.8 % of horizontal-horizontal pairs are within 1 deg of orthogonal. The orthogonality assumptions (road lines horizontal, facades Manhattan) are violated in KITTI scenes; with oracle-selected pairs (true angle < 0.5 deg, uses the answer, diagnostic only) the same solver gives 718.4 (-0.4 %), so the formula is right and pair selection is the failure",
+    "vp_single_D1": "coverage 4.2 %, median |rel err| 39.5 %",
+    "twoview_dev": {"0000": "-3.85 %", "0001": "+0.08 %", "0002": "refused (no rotation)"},
+    "decision": "vp is NOT fused with twoview for sequences (its bootstrap is tight while biased, so inverse-variance fusion would follow the bias). G1 and G3 are still scored as planned and expected to fail; they are reported, not tuned."
+  },
+  "test_sets": {
+    "object_days": ["D2", "D4"],
+    "tracking": "all Tracking training sequences except 0000, 0001, 0002 (15 sequences); 0018, 0019 share frames with Test day D3 (no learning, so allowed; flagged)",
+    "never_read": "Object day D3"
+  },
+  "gates": {
+    "G1": "pooled VP per Object day: median |f_hat/f - 1| over D2, D4 <= 1 %",
+    "G2": "two-view per Tracking sequence, over sequences with an estimate: median <= 2 % and worst <= 5 %; coverage reported",
+    "G3": "single image (D2 + D4): coverage >= 30 % and median <= 5 % on returned images",
+    "G4": "equivariance on the first 3 test sequences with an ok base estimate: f_hat(s)/(s f_hat(1)) within 0.5 % for s in 0.6, 0.8, 1.25; crop 60 px: f within 0.5 %, cx shift within 2 px",
+    "G5": "synthetic tests (tests/test_focal_*.py) pass",
+    "G6": "two-view: mean f_hat of the 707.05 group minus the 721.54 group has a 95 % CI (bootstrap over sequences) below 0"
+  },
+  "g6_groups": {"low_f": 707.0, "high_f": 721.5},
+  "external_reference": "Chawla et al., VISAPP 2021 (arXiv 2012.08375): median f_x error 1.67 % on KITTI raw by SfM self-calibration; different data, qualitative comparison only"
+}

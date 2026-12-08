@@ -1,0 +1,34 @@
+{
+ "T0_box_ratio": {
+  "mean_ms": 0.00043892000176128934,
+  "median_ms": 0.0004252500002621673,
+  "p95_ms": 0.0004923499982396606,
+  "n_tracks": 50,
+  "frames_per_track": 200
+ },
+ "T1_ls5": {
+  "mean_ms": 0.011006830002588685,
+  "median_ms": 0.010702500003390014,
+  "p95_ms": 0.0119982250052999,
+  "n_tracks": 50,
+  "frames_per_track": 200
+ },
+ "T2_ekf_h": {
+  "mean_ms": 0.01028524999928777,
+  "median_ms": 0.009865499996521976,
+  "p95_ms": 0.012488400008805911,
+  "n_tracks": 50,
+  "frames_per_track": 200
+ },
+ "T3_filter_only": {
+  "mean_ms": 0.01749300000083167,
+  "median_ms": 0.017039749982359353,
+  "p95_ms": 0.019211225024264422,
+  "n_tracks": 50,
+  "frames_per_track": 200
+ },
+ "note": "per object per frame, Python, 1 thread; T3 total = T3_filter_only + latency_ms_cpu_1thread.klt_per_object of the locked run",
+ "machine": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+ "python": "3.11.9",
+ "utc": "2026-11-14T07:44:34Z"
+}

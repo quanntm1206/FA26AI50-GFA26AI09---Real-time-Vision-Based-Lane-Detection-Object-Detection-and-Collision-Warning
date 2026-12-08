@@ -1,0 +1,9 @@
+{
+  "opened_utc": "2026-11-12T15:21:49Z",
+  "opening": "v11 step 2 (residual head FUc+R): second v11 use of 3DOP val labels (after step 1 and A1 re-scoring)",
+  "protocol_commit": "6dee967fb7ef3a9173e73344a3e612850e7bb0e9",
+  "head_before_lock": "6dee967fb7ef3a9173e73344a3e612850e7bb0e9",
+  "purpose": "score FUc+R, FUc+R-geom, FUc+R-fuse and the baselines against df_exact with GT and YOLO boxes via scripts/94_v11_step2_eval.py --eval-split val; one run",
+  "val_ids_sha256": "657ac4bcc1e156e5b106a4ca18e1f88e012787ea1d2b5d0adeea97fee903fa86",
+  "model_selection": "CV on train only (outputs/20261112T143358Z_v11_head_cv/cv.json); no val label was read before this lock"
+}

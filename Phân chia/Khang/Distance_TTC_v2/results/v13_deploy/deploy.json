@@ -1,0 +1,136 @@
+{
+ "about": "Deploy bundle of Khang's depth/TTC modules, read by dtt.v13.online and ADAS_Pipeline_v1 range_ttc. math: D5 / T3; model: L1 ensemble / EKF-h + OX-M (best learned models on Argoverse 2, chosen post-hoc).",
+ "ladder_params": "ladder_params.json",
+ "priors_json": "priors_near_v2m.json",
+ "l1_onnx": "l1_ens_int8.onnx",
+ "l1_fuc_fit": "fuc_fit_near.json",
+ "oxm_onnx": "oxm_int8.onnx",
+ "ekf_params": {
+  "sigma_e_grid": [
+   0.75,
+   1.0,
+   1.5,
+   2.5
+  ],
+  "sigma_a_grid": [
+   3.0,
+   6.0,
+   10.0,
+   15.0,
+   25.0
+  ],
+  "sa_min": 0.05,
+  "sa_max": 1.0,
+  "sigma_l0": 0.05,
+  "sigma_r0": 0.5,
+  "gate_nis": 9.0,
+  "max_skips": 3,
+  "max_jump": 1.3,
+  "max_gap_s": 0.25,
+  "max_rT": 0.5,
+  "warn_off_s": 3.2,
+  "critical_off_s": 1.8,
+  "min_hold_s": 0.5,
+  "min_age": 5,
+  "alpha_beta": [
+   0.36,
+   0.08
+  ],
+  "ema_gamma": 0.4,
+  "ls_windows": [
+   5,
+   9
+  ],
+  "dev_sequences": [
+   "0000",
+   "0001",
+   "0002",
+   "0003",
+   "0005",
+   "0006",
+   "0007",
+   "0008"
+  ],
+  "eval_sequences": [
+   "0010",
+   "0011",
+   "0012",
+   "0014",
+   "0015",
+   "0016",
+   "0017",
+   "0020"
+  ],
+  "max_onset_delay_increase_s": 0.2,
+  "event_window_before_s": 1.0,
+  "sigma_e": 1.5,
+  "sigma_a": 10.0
+ },
+ "depth": {
+  "model": "l1",
+  "calib_every_frames": 50,
+  "min_dets": 200,
+  "calib_window": 2000,
+  "d5_kappa": 0.3,
+  "d5_floor": 0.3
+ },
+ "ttc": {
+  "min_age": 5,
+  "math": {
+   "cue": "klt",
+   "sigma_scale": 4.0,
+   "sigma_floor": 0.01,
+   "gaps": [
+    1
+   ],
+   "gate_nis": 9.0
+  },
+  "model": {
+   "cue": "oxm",
+   "sigma_scale": 0.5,
+   "sigma_floor": 0.01,
+   "gaps": [
+    1,
+    2
+   ],
+   "gate_nis": 9.0
+  }
+ },
+ "oxm": {
+  "crop": 128,
+  "crop_pad": 0.25,
+  "min_box_px": 20,
+  "sigma_scale": 1.1319153363848518
+ },
+ "models": {
+  "l1": {
+   "latency_ms_1thread_per_object": 2.324500004760921,
+   "size_mb": 10.001171112060547,
+   "calib": "Percentile",
+   "export": "outputs/20261120T192036Z_l1ens_export"
+  },
+  "oxm": {
+   "latency_ms_1thread_per_pair": 2.6298000011593103,
+   "holdout_mid_int8_vs_torch": [
+    127.50150197932278,
+    126.13138192539817
+   ],
+   "export": "outputs/20261110T123018Z_ttcnet_export",
+   "note": "the v12/v13 evaluations used the torch fp32 checkpoint; this is its int8 ONNX (KITTI holdout MiD 127.5 vs 126.1)"
+  }
+ },
+ "sha256": {
+  "ladder_params.json": "4c6803a07aef13e9a6fb25904e8120e850e8eeea1d267a6c06b4320232c7d428",
+  "priors_near_v2m.json": "810094d5b2f9594719704cda5b5262cded1138a463f20e6fab87bfdc768aa453",
+  "l1_ens_int8.onnx": "4d10fcd8acbef46d4663b60bd057b9a272bc13c29cf046cfefe75b8b5668bd8a",
+  "fuc_fit_near.json": "8fedf4c0202bfc44715db789f7f351dbeb092ffa0f3c365bc473168a3d25ff70",
+  "oxm_int8.onnx": "b265c08fe090a5ab9a6cf9a7892fe1f9569ef78ba7355e8a73ea7b5b0d23b4cc"
+ },
+ "sources": {
+  "ladder_params / T3 / D5 / OX-M cue parameters": "protocols/protocol_v12.json (locked 511941b)",
+  "L1": "protocols/protocol_v11_step2.json main checkpoints s17/s29/s41 -> scripts/139 ensemble export",
+  "ekf_params": "config v8.kf + protocols/protocol_v8_ttc_kf.json (scripts/95 ekf_params)",
+  "model choice": "results/v13/tables.md (Argoverse 2), user decision 2026-11-21",
+  "depth calibration cadence": "calib_window = pipeline range.fusion_gp.offset_window (2000); min_dets = dtt.v12.ladder.MIN_DETS_PER_CAMERA"
+ }
+}

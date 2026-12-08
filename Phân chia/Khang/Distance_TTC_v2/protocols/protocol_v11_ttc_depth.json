@@ -1,0 +1,484 @@
+{
+ "name": "v11 step 3a: TTC from depth (FUc+R) - DepthEKF / HybridEKF vs EKF-h on B1 (YOLO tracks primary, GT boxes secondary) and K-40",
+ "date_utc": "2026-11-12",
+ "inputs": {
+  "head": "locked in protocols/protocol_v11_step2.json (3-seed ensemble torch = FUc+R; weights re-hashed by scripts/95 before use)",
+  "checkpoint_sha256": {
+   "main_s17": "10258f0da4318b02e4ff1b9d3a123087ee5b8e7dbfe8f3f6fbcc04a5e36166cf",
+   "main_s29": "be07d2c2298620096a380c61b283cd5082a957d68d8a7855ee17f5704f59903a",
+   "main_s41": "5c5cea5ff63d85f0207a95d56affdbb705311da2260170f08848f1b61e46f284",
+   "geom_s17": "7196cd815c665241a9dd946d960eb042ac7e4f890cedb35d27b90768bd3536a6",
+   "geom_s29": "daa4c2e5cb9f83b650885541ba840e7e6a72e70f54e89f9639e582bc65100e41",
+   "geom_s41": "abb86c5332f3f3b3ca10b3bd1f5418ccaeb8b9324b34f89e932f899d7011b044"
+  },
+  "onnx_sha256": {
+   "final_s17_fp32": "dab914a64fbc18f83cd2709fdb071e6188f3123897c61c88b37386c4c426eba0",
+   "final_s17_int8": "638d4c9d9cb7f002ea3d98a15a3d50e9729e3b401af8163ad401a03879f51240",
+   "fold0_fp32": "a78e70b4fd0e31339cc74e664e472dcef44a4b7a71529309c63efaa10401216e",
+   "fold0_int8": "0ac276c300fda29328dfa69ea74c696a1d2a5844ebfbd1a1d3fb55bd7bdd24f2"
+  },
+  "step2_protocol_sha256": "692df0d01545b9f61485833470002652e9c532fe989e80fc430219996506d115",
+  "fuc": "near-face FUc of step 2 re-fitted on TRAIN by the same calls as scripts/91 fit_all (no DisNet); dev fold-0 AbsRel reproduced = 0.129716486415 (locked dev_g3.fuc 0.12971648641532793)",
+  "fuc_offsets_tracking": "train-fitted camera offset when the (fy, cy) camera exists in KITTI Object train (used=True); otherwise self-calibrated, label-free, from the YOLO detections of that camera over all 16 Tracking dev+eval sequences with the same guard (>= 200 usable detections with box_h >= 25 px, else 0). Offline median (non-causal; a camera constant)",
+  "fuc_offsets_k40": "train-fitted offset when the (fy, cy) camera of the scene exists in KITTI Object train, else 0 (2 frames per scene cannot self-calibrate; no YOLO on SF2015); all K-40 objects are given class Car (SF2015 obj_map has no class)",
+  "offsets_provenance": {
+   "707.049_180.507": {
+    "source": "train-fitted",
+    "offset": 0.08083452279544823,
+    "n_train": 2441,
+    "tracking_self": {
+     "offset": 0.218121930438611,
+     "n": 6713,
+     "used": true
+    }
+   },
+   "718.856_185.216": {
+    "source": "self-calibrated (tracking detections)",
+    "offset": 0.16030965077203688,
+    "n": 5347,
+    "used": true
+   },
+   "721.538_172.854": {
+    "source": "train-fitted",
+    "offset": -0.03916524399962874,
+    "n_train": 14626,
+    "tracking_self": {
+     "offset": -0.054176407532763926,
+     "n": 13258,
+     "used": true
+    }
+   }
+  },
+  "b1": {
+   "dev_sequences": [
+    "0000",
+    "0001",
+    "0002",
+    "0003",
+    "0005",
+    "0006",
+    "0007",
+    "0008"
+   ],
+   "eval_sequences": [
+    "0010",
+    "0011",
+    "0012",
+    "0014",
+    "0015",
+    "0016",
+    "0017",
+    "0020"
+   ],
+   "source": "same rows / GT (nearest-face TTC) as scripts/80_ttc_v10.py (frames_near_V2M.csv) and YOLO tracks of ADAS_Pipeline_v1 E1; EKF-h = locked v8 params (sigma_e 1.5, sigma_a 10), hysteresis and alert thresholds unchanged (config ttc / v8.kf)"
+  },
+  "gt_box_variant": "KITTI Tracking label_02 boxes of the GT tracks that carry B1 rows (all frames of the track), GT class; same filters; merged to the same GT rows on (seq, track_id, frame)"
+ },
+ "leakage": {
+  "manifest": "protocols/v11_manifests/ttc_depth_leakage.json",
+  "manifest_sha256": "3c4222e8db80ac251d68acdbce9a4dcebdd76d1d3db261b88218269004c90b82",
+  "hamming_max": 4,
+  "margin_frames": 10,
+  "counts": {
+   "b1": {
+    "dev": {
+     "sequences": [
+      "0000",
+      "0001",
+      "0002",
+      "0003",
+      "0005",
+      "0006",
+      "0007",
+      "0008"
+     ],
+     "n_tracking_frames": 2735,
+     "n_matched_frames": 752,
+     "matched_frames_per_seq": {
+      "0000": 18,
+      "0001": 0,
+      "0002": 204,
+      "0003": 26,
+      "0005": 281,
+      "0006": 219,
+      "0007": 0,
+      "0008": 4
+     },
+     "n_frames_excluded_margin": 1008,
+     "rows": 5587,
+     "rows_approach": 3963,
+     "rows_in_excluded_frames": 2203,
+     "rows_approach_in_excluded_frames": 1045,
+     "tracks": 234,
+     "tracks_leaky": 83,
+     "rows_clean": 3036,
+     "rows_approach_clean": 2850,
+     "tracks_clean": 151,
+     "hours_clean": 0.04883333333333334,
+     "hours_all": 0.07597222222222222
+    },
+    "eval": {
+     "sequences": [
+      "0010",
+      "0011",
+      "0012",
+      "0014",
+      "0015",
+      "0016",
+      "0017",
+      "0020"
+     ],
+     "n_tracking_frames": 2418,
+     "n_matched_frames": 997,
+     "matched_frames_per_seq": {
+      "0010": 211,
+      "0011": 330,
+      "0012": 78,
+      "0014": 88,
+      "0015": 0,
+      "0016": 190,
+      "0017": 100,
+      "0020": 0
+     },
+     "n_frames_excluded_margin": 1260,
+     "rows": 8726,
+     "rows_approach": 4421,
+     "rows_in_excluded_frames": 4936,
+     "rows_approach_in_excluded_frames": 2254,
+     "tracks": 223,
+     "tracks_leaky": 116,
+     "rows_clean": 3790,
+     "rows_approach_clean": 2167,
+     "tracks_clean": 107,
+     "hours_clean": 0.033694444444444444,
+     "hours_all": 0.06716666666666667
+    }
+   },
+   "k40": {
+    "n_scenes": 40,
+    "n_frames": 80,
+    "n_pairs": 375,
+    "scenes_leaky": [
+     15,
+     20,
+     35,
+     40,
+     45,
+     50,
+     55,
+     65,
+     70,
+     90,
+     95,
+     105,
+     110,
+     115,
+     120,
+     125,
+     130,
+     150,
+     160
+    ],
+    "n_scenes_leaky": 19,
+    "n_objects": 86,
+    "n_objects_leaky": 49,
+    "n_objects_clean": 37
+   }
+  },
+  "primary": "leakage-free subset; 'all frames' is reported next to it"
+ },
+ "model": {
+  "DepthEKF": "state [ln Z, d ln Z/dt]; measurement ln Z of FUc+R; R = hypot(kappa * sigma_head, floor)^2; process noise sa = clip(sigma_a / Z_prior, sa_min, sa_max) (config v8.kf); TTC = -1/rho; alpha_hat = exp(dt rho); r = (1 - alpha_hat)/dt feeds the same MiD / hysteresis code as EKF-h",
+  "HybridEKF": "EKF-h state [ln box height, 1/TTC] (ScaleEKF transition, Q, gate) + nuisance offset c with ln Z = c - l; second measurement ln Z of FUc+R; deviation from the brief ('same state as DepthEKF'): a constant-velocity [ln Z, rho] state cannot take the box-height cue as a level measurement without an offset, and the ScaleEKF [l, r] state is the one EKF-h is validated on. With the depth measurement off it equals EKF-h exactly (unit test)",
+  "kappa_depth": 0.3
+ },
+ "tuning": {
+  "data": "Tracking DEV sequences only, YOLO tracks, leakage-free DEV tracks (metric) - the head and the FUc fit were trained on KITTI Object train, whose near-duplicate frames would make the depth noise look smaller on DEV",
+  "grids": {
+   "depth": {
+    "sigma_a": [
+     1.0,
+     3.0,
+     10.0,
+     30.0
+    ],
+    "floor": [
+     0.003,
+     0.01,
+     0.03
+    ]
+   },
+   "hybrid": {
+    "kappa": [
+     0.3,
+     1.0,
+     3.0
+    ],
+    "floor": [
+     0.01,
+     0.03,
+     0.1
+    ]
+   },
+   "kappa_depth": 0.3
+  },
+  "n_configs": {
+   "depth": 12,
+   "hybrid": 9
+  },
+  "selected": {
+   "depth": {
+    "name": "D_a10.0_f0.003",
+    "sigma_a": 10.0,
+    "kappa": 0.3,
+    "floor": 0.003,
+    "mid_clean": 222.20376928321542,
+    "mid_all": 203.18150657160982
+   },
+   "hybrid": {
+    "name": "H_k1.0_f0.03",
+    "kappa": 1.0,
+    "floor": 0.03,
+    "mid_clean": 97.02174300211458,
+    "mid_all": 90.5080683551274
+   }
+  },
+  "rule": "lowest MiD on leakage-free DEV tracks (YOLO tracks), per family",
+  "dev_run": "outputs/20261112T181209Z_v11_ttc_depth_dev",
+  "dev_rows": {
+   "EKF-h": {
+    "mid_all": 93.5180498149125,
+    "n_all": 3939,
+    "mid_clean": 98.79872711714059,
+    "n_clean": 2834,
+    "cov_clean": 0.9943859649122807
+   },
+   "D_a1.0_f0.003": {
+    "mid_all": 248.66399466644032,
+    "n_all": 3313,
+    "mid_clean": 277.48295195121307,
+    "n_clean": 2363,
+    "cov_clean": 0.8291228070175438
+   },
+   "D_a1.0_f0.01": {
+    "mid_all": 250.19904933552365,
+    "n_all": 3382,
+    "mid_clean": 280.0200340397783,
+    "n_clean": 2399,
+    "cov_clean": 0.8417543859649123
+   },
+   "D_a1.0_f0.03": {
+    "mid_all": 258.9154268901013,
+    "n_all": 3487,
+    "mid_clean": 287.63908069862447,
+    "n_clean": 2471,
+    "cov_clean": 0.8670175438596491
+   },
+   "D_a3.0_f0.003": {
+    "mid_all": 241.9136617502497,
+    "n_all": 3598,
+    "mid_clean": 269.4988994323367,
+    "n_clean": 2617,
+    "cov_clean": 0.9182456140350878
+   },
+   "D_a3.0_f0.01": {
+    "mid_all": 243.3931997867725,
+    "n_all": 3678,
+    "mid_clean": 271.5405561816039,
+    "n_clean": 2662,
+    "cov_clean": 0.9340350877192982
+   },
+   "D_a3.0_f0.03": {
+    "mid_all": 257.2094810975996,
+    "n_all": 3786,
+    "mid_clean": 286.19560459033914,
+    "n_clean": 2748,
+    "cov_clean": 0.9642105263157895
+   },
+   "D_a10.0_f0.003": {
+    "mid_all": 203.18150657160982,
+    "n_all": 3843,
+    "mid_clean": 222.20376928321542,
+    "n_clean": 2792,
+    "cov_clean": 0.9796491228070175
+   },
+   "D_a10.0_f0.01": {
+    "mid_all": 205.04033395011484,
+    "n_all": 3864,
+    "mid_clean": 223.99042931949967,
+    "n_clean": 2801,
+    "cov_clean": 0.9828070175438597
+   },
+   "D_a10.0_f0.03": {
+    "mid_all": 219.2295851540581,
+    "n_all": 3911,
+    "mid_clean": 237.1569704521399,
+    "n_clean": 2817,
+    "cov_clean": 0.988421052631579
+   },
+   "D_a30.0_f0.003": {
+    "mid_all": 205.32246279123498,
+    "n_all": 3905,
+    "mid_clean": 223.73596044968465,
+    "n_clean": 2821,
+    "cov_clean": 0.9898245614035087
+   },
+   "D_a30.0_f0.01": {
+    "mid_all": 204.70926962387855,
+    "n_all": 3908,
+    "mid_clean": 223.97267142276937,
+    "n_clean": 2822,
+    "cov_clean": 0.9901754385964913
+   },
+   "D_a30.0_f0.03": {
+    "mid_all": 209.29875917012149,
+    "n_all": 3918,
+    "mid_clean": 229.59801726470582,
+    "n_clean": 2828,
+    "cov_clean": 0.992280701754386
+   },
+   "H_k0.3_f0.01": {
+    "mid_all": 104.23880289547252,
+    "n_all": 3940,
+    "mid_clean": 110.03589658144733,
+    "n_clean": 2835,
+    "cov_clean": 0.9947368421052631
+   },
+   "H_k0.3_f0.03": {
+    "mid_all": 94.5436407367797,
+    "n_all": 3932,
+    "mid_clean": 100.7899780617287,
+    "n_clean": 2834,
+    "cov_clean": 0.9943859649122807
+   },
+   "H_k0.3_f0.1": {
+    "mid_all": 91.11200929209727,
+    "n_all": 3939,
+    "mid_clean": 97.46639169190912,
+    "n_clean": 2834,
+    "cov_clean": 0.9943859649122807
+   },
+   "H_k1.0_f0.01": {
+    "mid_all": 90.76525845675152,
+    "n_all": 3939,
+    "mid_clean": 97.19286621574064,
+    "n_clean": 2834,
+    "cov_clean": 0.9943859649122807
+   },
+   "H_k1.0_f0.03": {
+    "mid_all": 90.5080683551274,
+    "n_all": 3939,
+    "mid_clean": 97.02174300211458,
+    "n_clean": 2834,
+    "cov_clean": 0.9943859649122807
+   },
+   "H_k1.0_f0.1": {
+    "mid_all": 91.29166038674424,
+    "n_all": 3939,
+    "mid_clean": 97.56135228186086,
+    "n_clean": 2834,
+    "cov_clean": 0.9943859649122807
+   },
+   "H_k3.0_f0.01": {
+    "mid_all": 91.76107845543528,
+    "n_all": 3939,
+    "mid_clean": 97.92383528481272,
+    "n_clean": 2834,
+    "cov_clean": 0.9943859649122807
+   },
+   "H_k3.0_f0.03": {
+    "mid_all": 91.81633637162545,
+    "n_all": 3939,
+    "mid_clean": 97.94596503239548,
+    "n_clean": 2834,
+    "cov_clean": 0.9943859649122807
+   },
+   "H_k3.0_f0.1": {
+    "mid_all": 92.24834737587051,
+    "n_all": 3939,
+    "mid_clean": 98.1289152642568,
+    "n_clean": 2834,
+    "cov_clean": 0.9943859649122807
+   }
+  },
+  "ekf_h_dev_reference": {
+   "mid_mean": 93.5180498149125,
+   "n_approach": 3939,
+   "coverage": 0.9939439818319455
+  },
+  "not_retuned": "hysteresis thresholds, warn/critical times, min_age, gates, EKF-h parameters"
+ },
+ "latency_dev": {
+  "run": "outputs/20261112T181301Z_v11_ttc_depth_latency",
+  "crop_geom_fuc": {
+   "mean_ms": 0.29440933440734324,
+   "median_ms": 0.2632500109029934,
+   "p95_ms": 0.40845999610610306
+  },
+  "head_int8_s17": {
+   "mean_ms": 0.8575856666235874,
+   "median_ms": 0.7848500099498779,
+   "p95_ms": 1.1269349837675695
+  },
+  "ekf_depth": {
+   "mean_ms": 0.012909333357432237,
+   "median_ms": 0.0048000074457377195,
+   "p95_ms": 0.03615001187426971
+  },
+  "ekf_hybrid": {
+   "mean_ms": 0.05277000125109529,
+   "median_ms": 0.0508499942952767,
+   "p95_ms": 0.08459000382572414
+  },
+  "ekf_h": {
+   "mean_ms": 0.01711599975048254,
+   "median_ms": 0.015199999324977398,
+   "p95_ms": 0.031085003865882775
+  },
+  "total": {
+   "mean_ms": 1.2540123348784011,
+   "median_ms": 1.1618499993346632,
+   "p95_ms": 1.6310349761624825
+  },
+  "n": 300,
+  "threads": 1,
+  "fuc_one_vs_batch_max_rel_diff": 0.0,
+  "note": "one network (seed 17 int8) per detection; the locked 3-seed ensemble head costs ~3x head_int8_s17; total does not include image decode or YOLO",
+  "total_ensemble3_est_mean_ms": 2.969183668125576
+ },
+ "metrics": {
+  "B1": "v8.metrics / v8.paired_mid (scripts/75_ttc_kf.py): MiD = |ln(1 - dt r) - ln(1 - dt/TTC_gt_near)| x 1e4 on raw r, GT TTC in (dt, 10 s]; paired MiD over matched frames, bootstrap unit = GT track (seq, track_id), seed 17, 2000 resamples; TTC bins 0-3, 3-6, 6-20 s (scripts/80 ttc_bins); coverage; false events / hour from the hysteresis levels",
+  "K40": "MiD = |ln tau_hat - ln tau_gt| x 1e4 per object (scripts/81 score), tau_hat = Z_t1/Z_t0 (FUc+R) on the oracle boxes of scripts/81 (frame-10 box from the mask, frame-11 box = mask warped by the GT flow): variant 'robust' = percentile 1-99 extents (box10/box11 of gt_objects), variant 'tight' = min/max extents; baselines: TPCV original mask 59.4 / box 71.5 (per-object predictions of results/v11_tpcv/objects.csv of the exp/v11-tpcv worktree, re-scored), box-ratio tau = h10/h11 of the same boxes, FUc (no residual); paired CI over objects with bootstrap unit = scene (S81.boot_ci, seed 17, 2000)",
+  "leakage_free_hours": "frames of the eval sequences not within +-margin of a matched frame / fps / 3600"
+ },
+ "decision_rules": {
+  "D1": "descriptive (B1-eval already used twice): DepthEKF - EKF-h paired MiD (est, CI95) on leakage-free tracks, YOLO tracks primary; all-frames and GT-box variant reported",
+  "D2": "same for HybridEKF - EKF-h",
+  "D3": "false events / hour (hysteresis) of DepthEKF / HybridEKF vs EKF-h, leakage-free and all frames; 'not worse' = value <= EKF-h; counts are tiny, descriptive",
+  "K1": "K-40 objects: tau_hat = Z_t1/Z_t0 from FUc+R vs TPCV original (mask 59.4 / box 71.5), box-ratio and FUc; descriptive (K-40 used before)",
+  "claim_wording": "'better than TPCV' only if the paired CI95 upper bound < 0 on the leakage-free K-40 objects; 'better than EKF-h' only if the paired CI95 upper bound < 0 on leakage-free B1-eval tracks AND false events / hour not worse; otherwise 'not shown'"
+ },
+ "code_sha256": {
+  "scripts/95_v11_ttc_depth.py": "7d846bb4e09728c072556a4480de9f8bfc76a3d253667895264995ac9f716eed",
+  "src/dtt/v11/ttc_depth.py": "6482d77b4701e7eef5507e5ca9db7cdd1fd35861eefe318ae7fd802c8071615c",
+  "src/dtt/ttc_kf.py": "a936387d5caa34aa98dca04b3c81ab74844b056c59f6a94cf8f00dce080aa1ea",
+  "scripts/80_ttc_v10.py": "9efef76425105616ac6c53e1e0f46d924eb9dbc89554356ad5b97269441bd042",
+  "scripts/75_ttc_kf.py": "39753b4f845d2d92173a1c97633f84310d52ce8f6639560e7723b1f089a0b889",
+  "scripts/94_v11_step2_eval.py": "7528d5aa2dff920ed9bee829dfbf9844cbfa1e326ea3626ce5360f1ebea52503",
+  "scripts/93_v11_head_train.py": "888f878d3e068d6ae889542a7edd1fc770f41d7422a88eafee1f0e9a2df9668b",
+  "src/dtt/v11/head.py": "afbabbc4e2b10cb1113963d66faf6f125a72372d1b6266372211cdc39cc93c5a",
+  "src/dtt/v11/baselines.py": "dd016f994896e3b989e41d4b91551b6b50c18063237b2944b5ff43d41f34f4b1",
+  "scripts/81_sf15_object.py": "3ffb2ee45d6118f977dbde892ee857e596852ebb533383bdc216262d5e72cd45"
+ },
+ "opening_rule": "scripts/95 --phase eval runs once after this file and VAL_OPENED_v11_ttc_depth.json are committed and the tree is clean; nothing is retuned after the lock; negative results are kept",
+ "deviations_from_brief_pre_lock": [
+  "HybridEKF state is [ln box height, 1/TTC] + a track-constant offset c (ln Z = c - l), not [ln Z, d ln Z/dt]; reason in model.HybridEKF. DepthEKF uses [ln Z, d ln Z/dt] as briefed.",
+  "Leakage-free subset = GT tracks with no row within +-10 frames of a tracking frame that is a dHash (Hamming <= 4) near-duplicate of a KITTI Object train image (whole tracks dropped: 'matched frames +- their objects'); filters still run over every detection. Eval: 107 of 223 tracks, hours_clean 0.0337 of 0.0672. K-40: 19 of 40 scenes leaky, 37 of 86 objects clean.",
+  "DEV tuning metric = MiD on leakage-free DEV tracks (not all DEV frames), because the head/FUc fit saw near-duplicates of the leaky DEV frames; all-frame DEV MiD is stored next to it.",
+  "Selection rule is lowest DEV MiD only, per family (no onset-delay / false-event side conditions as in scripts/80); hysteresis and alert thresholds are the EKF-h ones and are not retuned.",
+  "DepthEKF grid: sigma_a {1,3,10,30} x sigma floor {0.003,0.01,0.03} (kappa fixed 0.3) = 12 configs; HybridEKF grid: kappa {0.3,1,3} x floor {0.01,0.03,0.1} = 9 configs with EKF-h sigma_e / sigma_a. The selected DepthEKF floor (0.003) is at the grid edge (floor 0.003 vs 0.01 differ by 1.8 MiD on DEV); no further grid is run.",
+  "K-40 class is 'Car' for every object (no class label in SF2015); offsets: train-fitted by camera key else 0; boxes = oracle boxes of scripts/81 (frame-10 mask box, frame-11 flow-warped mask box), robust (p1-p99) and tight (min-max) variants. 'mask' TPCV pooling has no depth counterpart; both TPCV rows are compared with both box variants.",
+  "Head ensemble inference runs on GPU (torch, 3 seeds, bf16 autocast as scripts/94); latency is measured separately on CPU with the seed-17 int8 ONNX network, 1 thread, on DEV images (3-seed ensemble cost is estimated as total + 2 x head).",
+  "GT-box variant: GT boxes come from label_02 for the GT tracks present in the B1 rows (all frames of those tracks); it is a secondary result (YOLO track pipeline is the primary, as in scripts/80)."
+ ]
+}
