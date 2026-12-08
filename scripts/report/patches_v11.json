@@ -1,0 +1,261 @@
+[
+ {
+  "op": "replace",
+  "why": "I.1.2: protocol file is internal, order shown by git (review M2)",
+  "old": "We tested its warning quality under a registered protocol file (amendments 1–79)",
+  "new": "We tested its warning quality under a protocol file kept in the repository (amendments 1–79; their order is shown by the commit history, not by an outside time stamp, Appendix A)"
+ },
+ {
+  "op": "insert_after",
+  "why": "I.1.2: short summary of results and fitness for use (review C1/C6; the template has no abstract)",
+  "para_startswith": "The pipeline in Chapter V combines components",
+  "style": "Normal",
+  "text": "In brief, the pipeline ran in real time on a cool Galaxy A73 (12.17 frames/s over minutes 5 to 20, target 10 met; 14.44 frames/s over minutes 0 to 5, target 15 missed) but fell below 10 frames/s on a hot phone. On the labelled drive it gave 24.2 false warnings per hour (map gate S12, leave-one-segment-out count) and 26.9 (OURS, comparison count), far from the original target of 1 per hour, and in simulation its audible warning passed 0 of 7 NHTSA-style trials in each scenario. Of 43 candidate filters, only the map gate S12 passed its selection gate; it then failed its phone test, so we report it as a hypothesis for a new drive. Against six open-source projects run under the same protocol, OURS caught the most warnings labelled as valid threats but warned falsely more than most of them: a trade-off, not a ranking. The prototype is therefore a research prototype and is not fit for use as a driver warning system (Section VII.1)."
+ },
+ {
+  "op": "replace",
+  "why": "I.5: 'self-registered' overstated (review M2)",
+  "old": "the project gives a self-registered record of amendments 1 to 79",
+  "new": "the project gives an internal record of amendments 1 to 79, kept in commit order in the repository"
+ },
+ {
+  "op": "replace",
+  "why": "I.6: scope the warning claims to cars as leads (review M9)",
+  "old": "Section IV.6 describes data protection and consent, and Table 1.4 states the limits of the evidence before the results.",
+  "new": "The warning results describe cars and other four-wheel vehicles as leads; distance to motorbikes and bicycles is overestimated (Table 7.2), so no claim is made for motorbike leads, the most common vehicles in Ho Chi Minh City. Section IV.6 describes data protection and consent, and Table 1.4 states the limits of the evidence before the results."
+ },
+ {
+  "op": "rename",
+  "why": "II: template heading 2.3 Quality Management (review A2)",
+  "para": "2.3 Quality, Change, Budget and Closure",
+  "new": "2.3 Quality Management"
+ },
+ {
+  "op": "replace",
+  "why": "II: budget sentence now under 2.4",
+  "old": "The project had no budget of its own: it used the team's Samsung Galaxy A73 phone and RTX 5060 Ti PC, public datasets, our own datasets and open-source tools. The team hands over",
+  "new": "The team hands over"
+ },
+ {
+  "op": "insert_before",
+  "why": "II: template heading 2.4",
+  "para_startswith": "The team hands over the repository",
+  "style": "Heading 3",
+  "text": "2.4 Budget and Funding"
+ },
+ {
+  "op": "insert_before",
+  "why": "II: budget sentence moved under 2.4",
+  "para_startswith": "The team hands over the repository",
+  "style": "Normal",
+  "text": "The project had no budget of its own: it used the team's Samsung Galaxy A73 phone and RTX 5060 Ti PC, public datasets, our own datasets and open-source tools."
+ },
+ {
+  "op": "insert_before",
+  "why": "II: template heading 2.5",
+  "para_startswith": "The team hands over the repository",
+  "style": "Heading 3",
+  "text": "2.5 Change Management Process"
+ },
+ {
+  "op": "insert_before",
+  "why": "II: change process stated from the last two rows of Table 2.4",
+  "para_startswith": "The team hands over the repository",
+  "style": "Normal",
+  "text": "Changes followed the last two rows of Table 2.4. A change of method, data, metric or default was written as a numbered amendment with its question, gate and rollback plan before the run, and a change of scope was agreed with the supervisor at a review meeting before the work started."
+ },
+ {
+  "op": "insert_before",
+  "why": "II: template heading 2.6",
+  "para_startswith": "The team hands over the repository",
+  "style": "Heading 3",
+  "text": "2.6 Closure and Evaluation"
+ },
+ {
+  "op": "rename",
+  "why": "III renumber for Historical Context",
+  "para": "5. Gaps and Justification",
+  "new": "6. Gaps in the Literature/Technology"
+ },
+ {
+  "op": "rename",
+  "why": "III renumber",
+  "para": "4. Comparison of Existing Systems",
+  "new": "5. Comparison of Existing Systems"
+ },
+ {
+  "op": "rename",
+  "why": "III renumber",
+  "para": "3. Technological Advancements",
+  "new": "4. Technological Advancements"
+ },
+ {
+  "op": "rename",
+  "why": "III renumber",
+  "para": "2.3 Monocular range, TTC and forward collision warning",
+  "new": "3.3 Monocular range, TTC and forward collision warning"
+ },
+ {
+  "op": "rename",
+  "why": "III renumber",
+  "para": "2.2 Object detection and tracking",
+  "new": "3.2 Object detection and tracking"
+ },
+ {
+  "op": "rename",
+  "why": "III renumber",
+  "para": "2.1 Lane detection",
+  "new": "3.1 Lane detection"
+ },
+ {
+  "op": "rename",
+  "why": "III renumber",
+  "para": "2. Key Studies and Theories",
+  "new": "3. Key Studies and Theories"
+ },
+ {
+  "op": "insert_before",
+  "why": "III: template section 2 Historical Context (review A2)",
+  "para_startswith": "3. Key Studies and Theories",
+  "style": "Heading 2",
+  "text": "2. Historical Context"
+ },
+ {
+  "op": "insert_before",
+  "why": "III: Historical Context text, citing only references already cited in III.1 or earlier",
+  "para_startswith": "3. Key Studies and Theories",
+  "style": "Normal",
+  "text": "Forward collision warning was studied long before deep learning. Work on alarm effectiveness showed that drivers trust a collision warning less when few of its alarms are true [2]. The CAMP programme built crash alert timing models [7], the IVBSS field operational test studied which warnings ordinary drivers accepted [3], and ISO 15623 [1] fixed the performance requirements and test procedures. These systems used radar or fixed, calibrated cameras; running the whole chain on a phone (Section III.4) raises the same questions of timing and false alarms for a much cheaper sensor."
+ },
+ {
+  "op": "insert_before",
+  "why": "III: template section 7 Justification (split from old III.5)",
+  "para_startswith": "These gaps call for an evaluation project",
+  "style": "Heading 2",
+  "text": "7. Justification for the Project"
+ },
+ {
+  "op": "replace",
+  "why": "III.1 roadmap after renumbering",
+  "old": "Sections III.2 and III.3 review the components, Section III.4 the open-source systems we compare with, and Section III.5 the gaps",
+  "new": "Section III.2 gives the historical context, Sections III.3 and III.4 review the components, Section III.5 the open-source systems we compare with, and Sections III.6 and III.7 the gaps"
+ },
+ {
+  "op": "replace",
+  "why": "cross-reference after renumbering (old III.4 -> III.5)",
+  "old": "for OP and FP the TTC is distance divided by closing speed, Section III.4)",
+  "new": "for OP and FP the TTC is distance divided by closing speed, Section III.5)"
+ },
+ {
+  "op": "replace",
+  "why": "cross-reference after renumbering (old III.4 -> III.5)",
+  "old": "Section III.4 lists the other projects' home advantages",
+  "new": "Section III.5 lists the other projects' home advantages"
+ },
+ {
+  "op": "replace",
+  "why": "cross-reference after renumbering (old III.2.3 -> III.3.3)",
+  "old": "(2.0 to 2.1 s, Section III.2.3)",
+  "new": "(2.0 to 2.1 s, Section III.3.3)"
+ },
+ {
+  "op": "rename",
+  "why": "VI: S12 is not a positive result (review C2)",
+  "para": "1.2.4 The one positive result: the map gate S12",
+  "new": "1.2.4 The only candidate that passed its gate: the map gate S12"
+ },
+ {
+  "op": "replace",
+  "why": "VI.4: S12 wording (review C2)",
+  "old": "so we could not confirm our one positive result on new data",
+  "new": "so we could not test the one candidate that passed its gate (S12) on new data"
+ },
+ {
+  "op": "insert_before",
+  "why": "VII.1: one-sentence answer per RQ before the dense Table 7.1 (review M-Table 7.1)",
+  "para_startswith": "Table 7.1. Research questions, contributions, findings",
+  "style": "Normal",
+  "text": "In short, RQ1: on this drive no camera-only filter brought false warnings down to either target, and the map gate S12, the only candidate that passed its gate, remains a hypothesis. RQ2: the audible warning is late mainly because of its 1.5 s threshold and then because of perception. RQ3: under one protocol, OURS shows a trade-off against the open-source systems (most warnings labelled as valid threats, more false warnings), not a ranking. RQ4: the pipeline runs in real time on a cool Galaxy A73 but not on a hot one. Table 7.1 gives the evidence and its strength."
+ },
+ {
+  "op": "replace",
+  "why": "VII.2: C2 wording (review M2)",
+  "old": "C2. A root-cause analysis and a self-registered record.",
+  "new": "C2. A root-cause analysis and an internal record of amendments in commit order."
+ },
+ {
+  "op": "replace",
+  "why": "VII.2: C3 is a hypothesis, not a positive result (review C2)",
+  "old": "C3. One positive result, offered as a hypothesis.",
+  "new": "C3. A candidate filter for a new drive: the map gate S12."
+ },
+ {
+  "op": "insert_after",
+  "why": "Appendix A: commit-order evidence for the amendments (review M2)",
+  "para_startswith": "An amendment is a numbered entry in the protocol",
+  "style": "Normal",
+  "text": "Because the protocol file has no outside time stamp, the order of the entries is shown by the git history. The script scripts/report/amendment_commits.py lists, for each amendment, the first commit whose message names it (docs/reports/amendment_commits.csv): 77 of the 79 amendments are named in a commit message (amendments 40 and 72 are not), and for 13 of them the first such commit is a protocol entry made before the commit that changed the code. For the other entries the git history alone does not show that the rule came first."
+ },
+ {
+  "op": "rename",
+  "why": "IV: template sample 1 numbering (Implementation Plan before Ethics)",
+  "para": "6. Ethical Considerations",
+  "new": "7. Ethical Considerations"
+ },
+ {
+  "op": "insert_before",
+  "why": "IV: template section 6 Implementation Plan",
+  "para_startswith": "7. Ethical Considerations",
+  "style": "Heading 2",
+  "text": "6. Implementation Plan"
+ },
+ {
+  "op": "insert_before",
+  "why": "IV: Implementation Plan text, pointing to Chapter V and Appendix E",
+  "para_startswith": "7. Ethical Considerations",
+  "style": "Normal",
+  "text": "The models were trained and scored on the team's PC, exported for the phone and run in the Android app on the Galaxy A73: the detector on the GPU and the lane student on the HTP (Section V.3.1). Chapter V describes the integration, data flow and deployment, and Appendix E lists the code, scripts and commands needed to reproduce the tables."
+ },
+ {
+  "op": "replace",
+  "why": "cross-reference after renumbering (IV.6 -> IV.7)",
+  "old": "Section IV.6 describes data protection",
+  "new": "Section IV.7 describes data protection"
+ },
+ {
+  "op": "replace",
+  "why": "cross-reference after renumbering (IV.6 -> IV.7)",
+  "old": "Raw video and GPS not released (Section IV.6)",
+  "new": "Raw video and GPS not released (Section IV.7)"
+ },
+ {
+  "op": "replace",
+  "why": "cross-reference after renumbering (IV.6 -> IV.7)",
+  "old": "it was blurred (Section IV.6)",
+  "new": "it was blurred (Section IV.7)"
+ },
+ {
+  "op": "replace",
+  "why": "cross-reference after renumbering (IV.6 -> IV.7)",
+  "old": "until grading (Section IV.6)",
+  "new": "until grading (Section IV.7)"
+ },
+ {
+  "op": "replace",
+  "why": "III.7: drop 'registered' claim and a 2-line widow before Chapter IV (review M2; layout)",
+  "old": "What is new is the evidence, not the architecture. Every candidate fix is registered before it is scored, and failed candidates are reported. Chapter IV defines the protocol and its exceptions; under one of its rules, a difference",
+  "new": "What is new is the evidence, not the architecture, and failed candidates are reported. Under the protocol (Chapter IV), a difference"
+ },
+ {
+  "op": "replace",
+  "why": "III.7: 'registered' wording (review M2) and remove a sentence that repeats III.1, to avoid a 2-line page before Chapter IV",
+  "old": "and measure, under one registered protocol, where its false warnings come from, how late its warnings are and how it compares with open-source systems (Chapter VI). The road study measures labelled warnings, the simulation measures warning timing and the phone tests measure processing speed. ",
+  "new": "and measure, under one protocol, where its false warnings come from (road drive), how late its warnings are (simulation), how fast it runs (phone tests) and how it compares with open-source systems (Chapter VI). "
+ },
+ {
+  "op": "replace",
+  "why": "VI.1.2.1: 'registered protocol file' -> internal file in commit order (review M2)",
+  "old": "The evidence is the registered protocol file, with amendments 1 to 79.",
+  "new": "The evidence is the protocol file in the repository, with amendments 1 to 79 in commit order (Appendix A)."
+ }
+]
