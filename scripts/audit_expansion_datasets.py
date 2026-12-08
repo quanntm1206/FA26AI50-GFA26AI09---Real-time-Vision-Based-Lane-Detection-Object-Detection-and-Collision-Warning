@@ -136,7 +136,7 @@ def audit_mtsd(
         annotation_names = [
             name
             for name in names
-            if "/annotations/" in f"/{name.replace('\\', '/')}" and name.lower().endswith(".json")
+            if "/annotations/" in "/" + name.replace("\\", "/") and name.lower().endswith(".json")
         ]
         if not annotation_names:
             raise ValueError("no JSON files found under an annotations directory")
