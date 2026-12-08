@@ -1,0 +1,16 @@
+{
+  "source": "scenario_02.mp4",
+  "t0_s": 0.0,
+  "win_s": 35.033333,
+  "frames": 1051,
+  "boxes_blurred": 6186,
+  "score_threshold": 0.05,
+  "size": "1280x720",
+  "bitrate": "3901553",
+  "box_scale": 1.3,
+  "nms_iou": 0.5,
+  "models": "EgoBlur Gen2 face + licence plate",
+  "device": "cuda:0",
+  "source_sha256": "ef6463878527c8171c336a463d30903056437d3bebc53922abc11a3d653197fe",
+  "output_sha256": "1116a2f252a41045d4ed7ae271fd538ac0918534b793aab80684d088802c5fa2"
+}

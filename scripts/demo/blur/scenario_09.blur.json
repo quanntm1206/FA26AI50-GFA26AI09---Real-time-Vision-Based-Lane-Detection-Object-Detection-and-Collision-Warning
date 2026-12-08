@@ -1,0 +1,25 @@
+{
+  "source": "scenario_09.mp4",
+  "t0_s": 0.0,
+  "win_s": 40.033008,
+  "frames": 1201,
+  "boxes_blurred": 5027,
+  "manual_tracks": [
+    {
+      "label": "registration number painted on van rear (tracked by template matching, then checked)",
+      "from_s": 27.0,
+      "to_s": 40.1,
+      "keys": 15
+    }
+  ],
+  "manual_boxes_blurred": 391,
+  "score_threshold": 0.05,
+  "size": "1280x720",
+  "bitrate": "7807211",
+  "box_scale": 1.3,
+  "nms_iou": 0.5,
+  "models": "EgoBlur Gen2 face + licence plate",
+  "device": "cuda:0",
+  "source_sha256": "42e1dc031ad321faf8cff4da39a55858eb8344346e702f64c6b39124c93b3633",
+  "output_sha256": "2992382a1332319666a44acd482c414c7cb90b7625895c8114e052854b64026b"
+}

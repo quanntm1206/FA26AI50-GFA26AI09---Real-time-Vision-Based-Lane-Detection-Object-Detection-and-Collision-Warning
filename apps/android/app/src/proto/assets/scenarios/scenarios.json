@@ -15,9 +15,9 @@
     "end_s": 70.0,
     "why": "label_dev4 t=49.22 valid: xe t\u1ea3i \u0111ang ch\u1eadm l\u1ea1i \u0111\u1ec3 c\u1eaft qua"
    },
-   "clip_sha256": "1e8b66e26418412a60df0bc89dd7fb1bf34879fcc4533d941fcd9fdb7e057e53",
+   "clip_sha256": "ffede055d02d5370a21de4a543ae25708f409fe2f4b543cdfeb0d7a1593a8155",
    "gps_sha256": "2e25934a7f8ec75f8d855873c185d993fc86c2c11a02e065b4dde0ed763709bd",
-   "clip_bytes": 18433538
+   "clip_bytes": 15012719
   },
   {
    "id": "02",
@@ -33,9 +33,9 @@
     "end_s": 35.0,
     "why": "label_dev4 t=4.898 invalid: xe t\u1ea3i b\u00ean kia d\u1ea3i ph\u00e2n c\u00e1ch"
    },
-   "clip_sha256": "ef6463878527c8171c336a463d30903056437d3bebc53922abc11a3d653197fe",
+   "clip_sha256": "1116a2f252a41045d4ed7ae271fd538ac0918534b793aab80684d088802c5fa2",
    "gps_sha256": "a710dee04410bd1a1dc8137968c7625c6434bb349d7937b9adbd1e33c36e3386",
-   "clip_bytes": 17099112
+   "clip_bytes": 13912984
   },
   {
    "id": "03",
@@ -51,9 +51,9 @@
     "end_s": 450.0,
     "why": "label_dev4 t=429.58/431.52 invalid: xe m\u00e1y c\u1eaft ngang t\u1ea1i v\u1ea1ch qua \u0111\u01b0\u1eddng"
    },
-   "clip_sha256": "bef3bc5d428dfd43d0ed1707ec3663b0cf4040a6f7e176a489319dc7011dfc97",
+   "clip_sha256": "d8fccd2315b9ba6d8869c8218c2da0312426b7650293da775f01438a23cde2f9",
    "gps_sha256": "9959a719affcdaaa17f0c63cb0d0527f830d3156ecd972d858b2ff8913c10fd3",
-   "clip_bytes": 17486565
+   "clip_bytes": 14205978
   },
   {
    "id": "04",
@@ -69,9 +69,9 @@
     "end_s": 290.0,
     "why": "label_dev4 t=265.72/273.72 invalid: xe m\u00e1y / xe bu\u00fdt m\u00e9p ph\u1ea3i"
    },
-   "clip_sha256": "106c5677f27d1154e13d367e93a10e9d9d2503753e0cb6225d841158fca64695",
+   "clip_sha256": "58825223ed7d9e38d8b8c3b2a5e2120d26b2af6ef52a78a7553e48225709fca1",
    "gps_sha256": "f63872e427f3c476381cb0e3665bb09e863ac5a9d81e2b7881831bda237128d8",
-   "clip_bytes": 15247199
+   "clip_bytes": 12590643
   },
   {
    "id": "05",
@@ -87,9 +87,9 @@
     "end_s": 740.0,
     "why": "label_dev4 t=721.01 invalid: xe b\u1ed3n l\u00e0n tr\u00e1i ch\u1ea1y song song"
    },
-   "clip_sha256": "d0a295a3c552525f7a6a059bf05538d61df83528aeda00dba54a08195a91d30c",
+   "clip_sha256": "c26e7c2815b33b27df470e8f3ed43f5b6fea47eb5367da2091a5b9d53d5f71d9",
    "gps_sha256": "b676382642f635a06f9be2effe1f30592a0d5845e5de2557d5c5e7b2e79b76f5",
-   "clip_bytes": 19297488
+   "clip_bytes": 15499118
   },
   {
    "id": "06",
@@ -105,9 +105,9 @@
     "end_s": 30.0,
     "why": "label_dev4 t=12.729 invalid: xe \u1edf giao l\u1ed9 r\u1ebd / c\u1eaft ngang"
    },
-   "clip_sha256": "7ac6d1f5b22421207d40564ce3e8b3d5629a3e16a36cc9a2edbe1254358b8ee8",
+   "clip_sha256": "5cd7128f33dca267db2925e08020d9a58c402b77737f880e021d60369d50fec3",
    "gps_sha256": "510829206fa21c955ea978b4165eb6b9a289b042ff9538eeae7ac55d79c90458",
-   "clip_bytes": 13369263
+   "clip_bytes": 10933702
   },
   {
    "id": "07",
@@ -123,9 +123,9 @@
     "end_s": 60.0,
     "why": "label_dev4 t=36.923 invalid (owner): \u0111\u00e3 chuy\u1ec3n sang l\u00e0n m\u1edbi"
    },
-   "clip_sha256": "7352d21086c4d277f6f527616a7cb8c144fed6b968845dd9b586995aa30ea9e9",
+   "clip_sha256": "d729034d8fd6cb7d15997e944c93fdb13501201dfb79629dc0515faa4af6586f",
    "gps_sha256": "c943f37ab1ac13d3b6ae9324440909ea01c682ad6205904e921d7873f9240257",
-   "clip_bytes": 14796361
+   "clip_bytes": 12063056
   },
   {
    "id": "08",
@@ -141,9 +141,9 @@
     "end_s": 470.0,
     "why": "label t=448.21 invalid: xe \u0111ang d\u1eebng ho\u00e0n to\u00e0n"
    },
-   "clip_sha256": "1fd258dd8cfb7cc015305765eb6c346bc2f633e690296f3ec76904b0ff29393d",
+   "clip_sha256": "cbe5151d4f559dd95cca5856440f6c16a7e5c941dd6df1a13b66a5dbd406a1b5",
    "gps_sha256": "d5c89220ffe1387790bbc6a9d586e9d1e956b30bceb0067e00c33bce49d6ac4e",
-   "clip_bytes": 16700891
+   "clip_bytes": 12942989
   },
   {
    "id": "09",
@@ -159,9 +159,9 @@
     "end_s": 210.0,
     "why": "label t=186.97/188.27 valid: \u0111\u01b0\u1eddng h\u1eb9p n\u00ean c\u1ea3nh b\u00e1o h\u1ee3p l\u00fd"
    },
-   "clip_sha256": "42e1dc031ad321faf8cff4da39a55858eb8344346e702f64c6b39124c93b3633",
+   "clip_sha256": "2992382a1332319666a44acd482c414c7cb90b7625895c8114e052854b64026b",
    "gps_sha256": "345973503b876c3b105e19eeb6679e41719936f687c6bc7c0ed7857e0a0e59b8",
-   "clip_bytes": 39084222
+   "clip_bytes": 29579606
   },
   {
    "id": "10",
@@ -177,9 +177,9 @@
     "end_s": 605.0,
     "why": "label t=583.04 unsure: xe t\u1eeb \u0111\u1eb1ng sau \u0111i l\u00ean"
    },
-   "clip_sha256": "1a241820d36d84e0bf7b6d8aeaa9c68756f1a912de0b82b7cadfdb42244d0cb3",
+   "clip_sha256": "aafeb275052edca525dfdb46967eb436439d5f5139dd4b10ca0623561eb3c8e3",
    "gps_sha256": "1b663f5f3e3151878d75a1050b61b09d7b528cba88c789e76a95cb7e306949b3",
-   "clip_bytes": 24711900
+   "clip_bytes": 20756243
   }
  ]
 }

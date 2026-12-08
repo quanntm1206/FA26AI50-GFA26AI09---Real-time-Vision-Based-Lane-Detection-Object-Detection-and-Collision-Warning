@@ -1,0 +1,49 @@
+{
+  "source": "scenario_10.mp4",
+  "t0_s": 0.0,
+  "win_s": 40.033333,
+  "frames": 1201,
+  "boxes_blurred": 6524,
+  "manual_tracks": [
+    {
+      "label": "registration number painted on minibus rear (tracked by template matching, then checked)",
+      "from_s": 0.0,
+      "to_s": 25.4,
+      "keys": 53
+    },
+    {
+      "label": "registration number painted on coach rear (tracked, then checked)",
+      "from_s": 11.4,
+      "to_s": 16.5,
+      "keys": 13
+    },
+    {
+      "label": "registration number painted on coach side",
+      "from_s": 10.8,
+      "to_s": 12.5,
+      "keys": 6
+    },
+    {
+      "label": "registration number painted on truck rear (tracked, then checked)",
+      "from_s": 28.0,
+      "to_s": 33.7,
+      "keys": 14
+    },
+    {
+      "label": "registration number painted on truck side",
+      "from_s": 33.1,
+      "to_s": 34.8,
+      "keys": 6
+    }
+  ],
+  "manual_boxes_blurred": 1193,
+  "score_threshold": 0.05,
+  "size": "1280x720",
+  "bitrate": "4935173",
+  "box_scale": 1.3,
+  "nms_iou": 0.5,
+  "models": "EgoBlur Gen2 face + licence plate",
+  "device": "cuda:0",
+  "source_sha256": "1a241820d36d84e0bf7b6d8aeaa9c68756f1a912de0b82b7cadfdb42244d0cb3",
+  "output_sha256": "aafeb275052edca525dfdb46967eb436439d5f5139dd4b10ca0623561eb3c8e3"
+}
