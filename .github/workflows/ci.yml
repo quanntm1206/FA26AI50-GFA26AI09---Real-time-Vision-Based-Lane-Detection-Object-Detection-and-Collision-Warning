@@ -1,0 +1,20 @@
+# Checks that need no data, weights or GPU. Action majors checked 2026-12-08 against
+# https://api.github.com/repos/actions/checkout/releases/latest (v7.0.1) and
+# https://api.github.com/repos/actions/setup-python/releases/latest (v7.1.0).
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: python -m pip install -e ".[dev]"
+      - run: python -m pytest -q
+      - run: python scripts/check_numbers.py

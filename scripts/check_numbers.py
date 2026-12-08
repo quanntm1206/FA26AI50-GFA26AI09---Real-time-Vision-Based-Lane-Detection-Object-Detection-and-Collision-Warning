@@ -16,6 +16,12 @@ from pathlib import Path
 CH = ["ch1_introduction.md", "ch2_background.md", "ch3_method.md", "ch4a_perception.md", "ch4b_warning.md", "ch4c_comparison_a75.md",
       "ch5_deployment.md", "ch6_conclusion.md", "front_matter.md"]
 
+# Sentences that cite an old value on purpose, to say what changed. A stale hit whose context contains one of these phrases is
+# reported as ALLOWED and does not count as a problem. Keep each entry tied to one canonical key.
+ALLOW_STALE_CONTEXT = {
+    "a75_ours_minus_ours_pc_ci": ["moved the interval of OURS minus OURS_PC from", "without batch b3 the interval was"],
+}
+
 
 def main() -> int:
     ap = argparse.ArgumentParser()
@@ -34,6 +40,9 @@ def main() -> int:
                 for m in re.finditer(re.escape(st), t):
                     ctx = t[max(0, m.start() - 60): m.end() + 60].replace("\n", " ")
                     if re.search(r"per hour|/h|false|invalid", ctx):
+                        if any(ph in ctx for ph in ALLOW_STALE_CONTEXT.get(key, [])):
+                            print(f"ALLOWED  {key}: '{st}' in {n} (deliberate mention of the old value)")
+                            continue
                         print(f"STALE    {key}: '{st}' in {n}: ...{ctx}...")
                         bad += 1
     print(f"checked {len(nums)} canonical numbers in {len(texts)} files; {bad} problem(s)")

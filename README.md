@@ -3,8 +3,11 @@
 A forward collision warning (FCW) that runs entirely on one mid-range phone camera, with no radar, together with the
 evaluation code, registered protocol and data files behind the thesis.
 
-Artificial Intelligence capstone project, FPT University, Fall 2026. Group/class **FA26AI50_GFA26AI09**. The repository
-name keeps the earlier project id `FA26AI71`.
+Artificial Intelligence capstone project, FPT University, Fall 2026. Group/class **FA26AI50_GFA26AI09**.
+
+**Naming.** Three ids refer to this one project: `FA26AI50` is the capstone group, `GFA26AI09` the class, and `FA26AI71`
+the project id the work started under. `FA26AI71` stays in the local folder name, file names and older documents; it
+was not renamed, so links in the history keep working.
 
 | | |
 |---|---|
@@ -12,7 +15,7 @@ name keeps the earlier project id `FA26AI71`.
 | Supervisor | Nguyễn Xuân Huy, FPT University |
 | External supervisor | Nguyễn Quốc Trung |
 | Report, slides, datasets, model weights | [Submission folder on Google Drive](https://drive.google.com/drive/folders/19kJe5fRevw7wkZmnX79lzY4WZrmbIa8G) |
-| Android APK | [Latest release](https://github.com/quanntm1206/FA26AI71-vision-adas/releases/latest) |
+| Android APK | [Latest release](https://github.com/quanntm1206/FA26AI50-GFA26AI09---Real-time-Vision-Based-Lane-Detection-Object-Detection-and-Collision-Warning/releases/latest) |
 | Device | Samsung Galaxy A73 (Snapdragon 778G: Adreno 642L GPU, Hexagon 770 HTP), one forward camera, no radar or LiDAR |
 
 > [!WARNING]
@@ -31,8 +34,9 @@ name keeps the earlier project id `FA26AI71`.
 9. [Repository layout](#repository-layout)
 10. [Reproduce the numbers](#reproduce-the-numbers)
 11. [Build the app](#build-the-app)
-12. [Weights, datasets and third-party code](#weights-datasets-and-third-party-code)
-13. [Data protection](#data-protection)
+12. [License](#license)
+13. [Weights, datasets and third-party code](#weights-datasets-and-third-party-code)
+14. [Data protection](#data-protection)
 
 ## Problem
 
@@ -333,12 +337,18 @@ split is in [`docs/assignments/`](docs/assignments/).
 
 ## Reproduce the numbers
 
-Needs Python 3.12 and only the files in this repository (no video):
+Needs Python 3.11 (CI uses 3.11; 3.10 to 3.12 are supported) and only the files in this repository (no video):
 
 ```powershell
+python -m pip install -e ".[dev]"
 python scripts/ext75/ch4c_tables.py
 python -m pytest -q tests/ext75
+python scripts/check_numbers.py
 ```
+
+`python -m pytest -q` runs the whole suite; tests that need datasets, weights or run folders outside git are marked
+`needs_data` and skipped by default (`-m needs_data` runs them). [`scripts/INDEX.md`](scripts/INDEX.md) lists every
+script with its purpose.
 
 Integration gate tests (some launch Linux shell scripts and need a Linux or WSL environment):
 
@@ -367,6 +377,11 @@ it is packed into the APK at build time. It was built with `scripts/phone/osm_ro
 of the driven area (Ho Chi Minh City – Ba Ria-Vung Tau), and it holds OpenStreetMap roads only, no drive GPS. Without
 GPS, or outside the table's area, the gate cannot block a warning. The table is © OpenStreetMap contributors and is
 available under the Open Database Licence (ODbL) 1.0; see [`THIRD_PARTY.md`](THIRD_PARTY.md).
+
+## License
+
+No license is granted. Copyright © 2026 the team members listed above; all rights reserved. The code is shared for the
+capstone assessment only. Third-party code, models and data keep their own licences (see below).
 
 ## Weights, datasets and third-party code
 
