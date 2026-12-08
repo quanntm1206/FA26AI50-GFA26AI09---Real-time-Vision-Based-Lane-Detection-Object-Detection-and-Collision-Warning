@@ -42,7 +42,7 @@ The training settings that earlier reports called "the paper recipe" for CLRNet 
 
 The three lane models were trained with the configuration of their official repositories. Hardware, data, seeds, evaluator (official CULane) and checkpoint rule (last epoch, locked by hash on validation before the test set is scored) are shared. Because the recipes differ, the comparison is between three complete systems, not between architectures alone.
 
-Table C.3.1. Which recipe was each lane model trained with?
+Table C.2.1. Which recipe was each lane model trained with?
 
 | Item | UFLD-R18 | LaneATT-R18 | CLRNet-R18 |
 |---|---|---|---|
@@ -64,7 +64,7 @@ The student is trained in two stages on CULane. Stage 1 uses ground truth only (
 
 The baselines YOLOv10-N [9] and YOLOv8s [10] were trained on BDD100K [14] with one recipe: SGD, lr0 0.01, 50 epochs, batch 16, image size 640, COCO initialisation [11], seeds 17, 29 and 43. YOLOv8s was the base because the three "s" models were within seed noise of each other and YOLOv8s exported most reliably. Each later version fixes one observed error: inference at 960 for small objects, fine-tuning at 960, and repeat-factor sampling [18] with t = 0.2 (our choice; LVIS used 0.001).
 
-Table C.3.2. Which settings produced the PC detector D1?
+Table C.2.2. Which settings produced the PC detector D1?
 
 | Setting | Value |
 |---|---|
@@ -81,7 +81,7 @@ Source: [src: docs/reports/final/stale_numbers.md#L1; offrepo:report_1117]
 
 Four nano detectors were trained with the D1 recipe (30 epochs, lr0 0.002, image size 960), locked before training. The deployment gate G1 is a TFLite mAP50 of at least 0.5673 on BDD100K validation (seven classes); all four passed it. YOLO11n has 2.59 M parameters and 8.32 GFLOPs at 960×544.
 
-Table C.3.3. Which phone detector candidates were trained?
+Table C.2.3. Which phone detector candidates were trained?
 
 | Run | Model | Data | Seed | Role |
 |---|---|---|---|---|
@@ -131,7 +131,7 @@ KITTI labels of type DontCare, Misc and Person_sitting were removed and the Mode
 
 ### C.3.2 Class imbalance and its treatment (training data only)
 
-Table C.4a.1. How was class imbalance measured and treated?
+Table C.3.1. How was class imbalance measured and treated?
 
 | Data | Imbalance | Treatment |
 |---|---|---|
@@ -154,7 +154,7 @@ Whether the treatment worked is a separate question. The PC detector D1 with RFS
 
 Each of the three lane models kept the recipe of its official repository; shared are the hardware, data, seeds, the official CULane evaluator and the checkpoint rule (last epoch, locked by hash on validation before the test set is scored). The comparison is therefore between three complete systems.
 
-Table C.4a.2. Which settings were used to train the three lane models?
+Table C.3.2. Which settings were used to train the three lane models?
 
 | Item | UFLD-R18 (B1) | LaneATT-R18 (B2) | CLRNet-R18 (V1) |
 |---|---|---|---|
@@ -177,7 +177,7 @@ The line-type classifier (C16) is a small CNN (0.37 M parameters for three seeds
 
 The baselines YOLOv10-N and YOLOv8s were trained on BDD100K with the same recipe (SGD, lr0 0.01, 50 epochs, batch 16, image size 640, COCO initialisation, seeds 17, 29, 43) [src: offrepo:report_1117#L368].
 
-Table C.4a.3. How was each detector version obtained?
+Table C.3.3. How was each detector version obtained?
 
 | Version | Change | Notes |
 |---|---|---|
@@ -202,13 +202,13 @@ The student is UFLDv2 at 800×320 distilled from CLRNet-R18 and exported with QD
 
 All distance methods use Z = f·H/h and differ in how H is set. B1 uses textbook heights (car 1.5 m, van 2.0 m, truck 3.0 m, tram 3.5 m, pedestrian and cyclist 1.75 m). B2 is DisNet [13], a 3×100 perceptron with three seeds. V2 fits H_eff = median(Z·h/f) per class on the training day. V2-M (v2m) fits heights against the distance to the nearest corner. FUc adds a road-plane cue calibrated per camera without labels and fused in log space; it was added after the first validation run, so its validation score is optimistic. L1 and L2 are light learned heads, fixed on KITTI before nuScenes was opened. TTC methods: LS-5 is a least-squares fit of ln h over 5 frames; EKF-h (ekf_h) is an extended Kalman filter per track with state [ln scale, r], r = 1/TTC, sigma_a = 10 scaled by distance, sigma_e = 1.5, innovation gating and hysteresis (off only above 3.2 s for Warning and 1.8 s for Critical, hold at least 0.5 s), parameters locked on 09/11/2026; T3 adds a KLT scale cue. The detector for the distance tables is YOLOv10s at 640, matched one to one at IoU 0.5, unless a table names D1 [src: offrepo:report_1117#L398-L411].
 
-Detail of the distance and TTC ladder (Table 4.2.4). On the KITTI B1-eval tracks (D1 + ByteTrack, truth per ground-truth track, descriptive) the TTC error MiD (×10^-4) is 156.8 [140.7, 174.8] for the two-frame ratio, 119.4 [101.0, 142.3] for LS-5, 94.7 [83.9, 107.8] for EKF-h and 77.0 [67.6, 87.7] for T3, with 253.1, 89.3, 44.7 and 44.7 false alert events per hour; the same ordering holds on nuScenes (246.1, 96.3, 73.2, 57.4). The paired difference T3 − EKF-h on nuScenes is −15.18 [−22.40, −8.44], and EKF-h − LS-5 is −17.10 [−23.64, −10.60]. For distance, the paired differences on nuScenes (D1 boxes, nearest-face truth) are V2-M − B1 +0.0039 [−0.0004, +0.0077], FUc − V2-M −0.0016 [−0.0086, +0.0042] and L2 minus the D4 rung −0.0321 [−0.0460, −0.0174]; D5 − D4 on 2,460 tracked boxes is −0.0027 [−0.0062, +0.0011]. Rungs B2 (DisNet) and V2 have no value in the repository files read for Table 4.2.4: DisNet appears only as a published number from another paper, which is not like for like. [src: offrepo:depth_v12_compare#L1]
+Detail of the distance and TTC ladder (Table 4.2.4). On the KITTI B1-eval tracks (D1 + ByteTrack, truth per ground-truth track, descriptive) the TTC error MiD (×10^4) is 156.8 [140.7, 174.8] for the two-frame ratio, 119.4 [101.0, 142.3] for LS-5, 94.7 [83.9, 107.8] for EKF-h and 77.0 [67.6, 87.7] for T3, with 253.1, 89.3, 44.7 and 44.7 false alert events per hour; the same ordering holds on nuScenes (246.1, 96.3, 73.2, 57.4). The paired difference T3 − EKF-h on nuScenes is −15.18 [−22.40, −8.44], and EKF-h − LS-5 is −17.10 [−23.64, −10.60]. For distance, the paired differences on nuScenes (D1 boxes, nearest-face truth) are V2-M − B1 +0.0039 [−0.0004, +0.0077], FUc − V2-M −0.0016 [−0.0086, +0.0042] and L2 minus the D4 rung −0.0321 [−0.0460, −0.0174]; D5 − D4 on 2,460 tracked boxes is −0.0027 [−0.0062, +0.0011]. Rungs B2 (DisNet) and V2 have no value in the repository files read for Table 4.2.4: DisNet appears only as a published number from another paper, which is not like for like. [src: offrepo:depth_v12_compare#L1]
 
 Two yolo11s-cls heads are selected by the detector class: car (four size groups; CompCars) and truck (MIO-TCD), with 50 % of the training crops degraded to look like dashcam images. The first single classifier predicted a truck type for 66 % of BDD100K car boxes because truck classes came only from surveillance images. Version 2 reaches validation top-1 0.9105 (car) and 0.9474 (truck) on unseen models; on agent-labelled BDD100K silver labels 0.810 and 0.785, the truck figure only after a merge chosen on the same set (n = 93) and therefore optimistic. In CARLA the truck sub-type head was right on 0.31 of frames and was not adopted [src: docs/reports/object/FA26AI71_Object_Report.md#L177-L202].
 
 ### C.3.4 Detector selection on BDD100K
 
-Table C.4a.4. Which base detector was selected on BDD100K validation (mAP50-95, 10 classes, 640, seed 17)?
+Table C.3.4. Which base detector was selected on BDD100K validation (mAP50-95, 10 classes, 640, seed 17)?
 
 | Model | mAP50-95 |
 |---|---|
@@ -227,7 +227,7 @@ On A73 the weakest classes are pedestrian and bicycle (AP50 0.29 and 0.27). The 
 
 ### C.3.6 Metric definitions
 
-Table C.4a.5. How is each metric defined?
+Table C.3.5. How is each metric defined?
 
 | Metric | Definition | Used for |
 |---|---|---|
@@ -247,32 +247,72 @@ Table C.4a.5. How is each metric defined?
 
 Source: [src: offrepo:report_1117#L420-L432]
 
+### C.3.7 External sets: depth ladder and published methods
+
+The tables below come from the distance and TTC module of the project (module `Distance_TTC_v2`) and are read from its locked result files. Names used in this report map to the module's names as follows: B1 is D0 (similar triangles), V2-M is D1 (nearest-face height prior), FUc is D2 with the ground-contact cue, EKF-h is T2, LS-5 is T1, T3 is T2 with the KLT scale cue, L1 is the learned residual head on FUc and L2 the camera-invariant head. Parameters of D0 to D4, L1, L2 and T0 to T3 were fixed on KITTI only; nuScenes validation was opened once (v12) and later reused as a development set for OX-S; Argoverse 2 validation was opened once (v13).
+
+**Table C.3.6.** Depth ladder on Argoverse 2 and nuScenes validation (AbsRel, lower is better; YOLO boxes, nearest-face truth, main classes)
+
+| Rung | Argoverse 2 | nuScenes |
+|---|---|---|
+| D0 similar triangles | 0.1271 [0.1172, 0.1370] | 0.1389 [0.1151, 0.1651] |
+| D1 nearest-face prior (V2-M) | 0.1249 [0.1128, 0.1378] | 0.1428 [0.1198, 0.1683] |
+| D2 + ground-contact cue | 0.1190 [0.1091, 0.1295] | 0.1412 [0.1154, 0.1694] |
+| D3 horizon from lanes | 0.1195 [0.1091, 0.1300] | 0.1415 [0.1176, 0.1690] |
+| D4 box clipped at the image edge | 0.1193 [0.1090, 0.1300] | 0.1352 [0.1162, 0.1509] |
+| L1 residual head | 0.1060 [0.0957, 0.1161] | 0.1210 [0.1036, 0.1366] |
+| L2 camera-invariant head | 0.1091 [0.0978, 0.1201] | 0.1031 [0.0938, 0.1143] |
+| L2-int8 (phone) | 0.1097 [0.0989, 0.1204] | 0.1058 [0.0972, 0.1162] |
+
+On Argoverse 2 the nearest-face truth comes from annotated cuboids (no LiDAR), and the median nearest-face distance is about 59 m. The Argoverse 2 population is 67,098 objects (62,188 of the main classes) in 25 logs, of which 28,954 boxes are matched by the detector. Source: [src: GitHub origin/ttc/dev-oxs-v13-20261121 commit 856e08c8, results/v13/tables.md and results/v12/best_vs_paper.md]
+
+**Table C.3.7.** Learned heads against published depth methods (AbsRel, lower is better; ground-truth boxes). The comparison is descriptive: conditions differ, and no claim of superiority is made.
+
+| Method | KITTI 3DOP validation, Car | KITTI 3DOP validation, our 6 classes (paper: all but DontCare) | nuScenes validation |
+|---|---|---|---|
+| D0 similar triangles | 0.1328 [0.1254, 0.1428] | 0.1277 [0.1219, 0.1352] | 0.1293 [0.1090, 0.1501] |
+| L1 residual head | 0.0787 [0.0766, 0.0811] | 0.0816 [0.0795, 0.0837] | 0.1079 [0.0951, 0.1239] |
+| L2-int8 (phone) | 0.1116 [0.1082, 0.1160] | 0.1130 [0.1100, 0.1165] | 0.1265 [0.1120, 0.1420] |
+| DisNet | 0.2649 | 0.2530 | 0.1847 |
+| DistFormer | 0.0997 | 0.1039 | 0.1116 (without MoM); 0.0813 (with MoM) |
+
+KITTI validation was opened many times, so the KITTI columns are descriptive. The truth is LiDAR p10 on KITTI and the 3D-box centre on nuScenes, where our prediction is the near face plus half the class-prior length. On nuScenes our heads are zero-shot (trained on KITTI only) and scored on 23 validation scenes (4,345 objects); the DistFormer and DisNet values are published, trained on nuScenes and scored on the full validation split. Source: [src: GitHub origin/ttc/dev-oxs-v13-20261121 commit 856e08c8, results/v13/tables.md and results/v12/best_vs_paper.md]
+
+**Table C.3.8.** Published TTC models: published MiD and our rerun of the released checkpoints (per pixel, KITTI K-40, before the lock; MiD ×10^4, lower is better)
+
+| Model | Published | Our rerun | Scored |
+|---|---|---|---|
+| Optical expansion, Yang and Ramanan [YangRamanan2020], KITTI-trained | 75.00 | 73.6 | per pixel, KITTI scene flow split K-40 |
+| TPCV, Ling et al. [Ling2023], KITTI checkpoint | 42.84 | 39.3 | per pixel, KITTI scene flow split K-40 |
+
+These published models are scored on every pixel, whereas the TTC rungs of Table 4.2.5 are scored per object through a track, so the two are not comparable and are not ranked. Source: [src: GitHub origin/ttc/dev-oxs-v13-20261121 commit 856e08c8, report/khoa_luan.md, appendix H.2]
+
 ## C.4 Sections 4.3 and 4.4: warning research
 
 
-This file holds the detail tables and notes that Section 4.3 and Section 4.4 summarise. Table 4.3.1 lists every failed candidate in one row; the sections below carry the numbers behind those rows, in the order of the protocol. "Amendment N" is the key `amendment_N` of `docs/reports/app/app_fps_protocol_v1.json`. S0 is the shipped stack (v2m range, ekf_h TTC, on40 gate, geo_hold lead), S12 is S0 plus the map gate, and B12 is S0 plus S12 with margin m = 2, the replay base of amendment 68. An onset is the moment a lead's warning level rises from 0 to at least 1; level 1 is a visual warning at TTC of at most 2.7 s and level 2 (audible) at TTC of at most 1.5 s. Table identifiers below are Appendix C identifiers (C.1 to C.11).
+This part holds the detail tables and notes that Section 4.3 and Section 4.4 summarise. Table C.4.13 lists every candidate in one row; the sections below carry the numbers behind those rows, in the order of the protocol. "Amendment N" is the key `amendment_N` of `docs/reports/app/app_fps_protocol_v1.json`. S0 is the shipped stack (v2m range, ekf_h TTC, on40 gate, geo_hold lead), S12 is S0 plus the map gate, and B12 is S0 plus S12 with margin m = 2, the replay base of amendment 68. An onset is the moment a lead's warning level rises from 0 to at least 1; level 1 is a visual warning at TTC of at most 2.7 s and level 2 (audible) at TTC of at most 1.5 s. Table identifiers below are Appendix C identifiers (C.1 to C.11).
 
-**Table C.0.** Where is the detail of each family of rows in Table 4.3.1?
+**Table C.4.1.** Where is the detail of each family of rows in Table C.4.13?
 
-| Family in Table 4.3.1 | Amendments | Section here |
+| Family in Table C.4.13 | Amendments | Section here |
 |---|---|---|
-| KITTI false-warning candidates | 17-35 | C.1 |
-| A73 suppressors and error analysis | 37-48 | C.2 |
-| Onset gates S9-S16 | 49-63 | C.3 |
-| Lane models and simulator | 53, 54, 56, 57 | C.4 |
-| Combined test on the map-gate base | 68 | C.5 |
-| CARLA collisions with the app pipeline | 65, 66b | C.6 |
-| ETTC and CAMP | 66a, 67 | C.7, C.8 |
-| New signals and tailgating tier | 69, 70 | C.9, C.10 |
-| Closed-loop CARLA, version 1 | v1 protocol | C.11 |
+| KITTI false-warning candidates | 17-35 | C.4.1 |
+| A73 suppressors and error analysis | 37-48 | C.4.2 |
+| Onset gates S9-S16 | 49-63 | C.4.3 |
+| Lane models and simulator | 53, 54, 56, 57 | C.4.4 |
+| Combined test on the map-gate base | 68 | C.4.5 |
+| CARLA collisions with the app pipeline | 65, 66b | C.4.6 |
+| ETTC and CAMP | 66a, 67 | C.4.7, C.4.8 |
+| New signals and tailgating tier | 69, 70 | C.4.9, C.4.10 |
+| Closed-loop CARLA, version 1 | v1 protocol | C.4.11 |
 
 Source: [src: docs/reports/app/app_fps_protocol_v1.json#amendment_59.result_loso_final]
 
 ### C.4.1 KITTI false warnings and the phone-PC gap (amendments 17-36)
 
-After the first FPS work, the main open KPI was the KITTI false-warning rate on the phone: 1.637 false warnings per minute at recall 0.709 against a target of at most 1.0. Of the 14 false onsets, 7 were on cars and 7 on vulnerable road users (VRU). The common gate for the candidates below was: false at most 1.0 per minute or 25 % lower than the base, recall at least 0.70, and missed events not above the base. Table C.1 lists the candidates. [src: docs/reports/app/app_fps_protocol_v1.json#amendment_19.problem] Keys: amendment_25.gate.
+After the first FPS work, the main open KPI was the KITTI false-warning rate on the phone: 1.637 false warnings per minute at recall 0.709 against a target of at most 1.0. Of the 14 false onsets, 7 were on cars and 7 on vulnerable road users (VRU). The common gate for the candidates below was: false at most 1.0 per minute or 25 % lower than the base, recall at least 0.70, and missed events not above the base. Table C.4.2 lists the candidates. [src: docs/reports/app/app_fps_protocol_v1.json#amendment_19.problem] Keys: amendment_25.gate.
 
-**Table C.1.** Candidates for lowering KITTI false warnings on the phone (amendments 17-35)
+**Table C.4.2.** Candidates for lowering KITTI false warnings on the phone (amendments 17-35)
 
 | Amend. | Candidate (one change) | Registered gate | Result | Verdict |
 |---|---|---|---|---|
@@ -301,9 +341,9 @@ KITTI is not the road the app is meant for. From amendment 37 the false-warning 
 
 **Error analysis (amendment 45).** The owner grouped the 62 invalid onsets: 66 % oncoming vehicles or vehicles beyond a median strip, 27 % side-lane or road-edge vehicles, 6 % cut-ins or the ego changing lane. 94 % were vehicles from other lanes inside the ego-lane polygon on undivided city roads. No single-feature gate separated the groups: dropping onsets beyond 30 m removes 32 of 62 invalid and 1 of 36 valid threats, and dropping lateral offsets above 1.5 m removes 55 invalid and 21 valid threats (field `candidate_rules_vs_labels`). [src: docs/reports/app/fcw_false_warning_v37.md#L24] Keys: docs/reports/app/app_fps_protocol_v1.json#amendment_45.reading, docs/reports/app/app_fps_protocol_v1.json#amendment_45.
 
-Table C.2 lists the suppressors and gates that followed. Each was registered with a zero-loss or near-zero-loss gate.
+Table C.4.3 lists the suppressors and gates that followed. Each was registered with a zero-loss or near-zero-loss gate.
 
-**Table C.2.** Suppressors and gates from the A73 error analysis (amendments 41-48)
+**Table C.4.3.** Suppressors and gates from the A73 error analysis (amendments 41-48)
 
 | Amend. | Candidate | Registered gate | Result | Verdict |
 |---|---|---|---|---|
@@ -326,9 +366,9 @@ Amendment 48 was an autonomous search with a fixed maximum of four iterations an
 
 ### C.4.3 Onset gates S9-S16 and the map-gate row (amendments 49-63)
 
-Amendment 48 left one physically motivated separator: oncoming traffic on the left that closes faster than the ego speed. Amendment 49 registered it as the **S9** gate (block a new onset when the 1 s closing speed exceeds the ego speed plus 9 m/s and the lead lies more than 1 m to the left, with calibrated lateral position) and set three gates: g1 on a fresh development segment (0 valid threats lost), g2 on KITTI (recall not lower) and g3 once on the A73 test segments (0 valid threats lost). Table C.3 lists S9 and the gates that followed it, S10 to S16, with the S12 result at the end. [src: docs/reports/app/app_fps_protocol_v1.json#amendment_49.gates.g1_fresh_dev] Keys: amendment_49.gates.g2_kitti, amendment_49.gates.g3_a73_test.
+Amendment 48 left one physically motivated separator: oncoming traffic on the left that closes faster than the ego speed. Amendment 49 registered it as the **S9** gate (block a new onset when the 1 s closing speed exceeds the ego speed plus 9 m/s and the lead lies more than 1 m to the left, with calibrated lateral position) and set three gates: g1 on a fresh development segment (0 valid threats lost), g2 on KITTI (recall not lower) and g3 once on the A73 test segments (0 valid threats lost). Table C.4.4 lists S9 and the gates that followed it, S10 to S16, with the S12 result at the end. [src: docs/reports/app/app_fps_protocol_v1.json#amendment_49.gates.g1_fresh_dev] Keys: amendment_49.gates.g2_kitti, amendment_49.gates.g3_a73_test.
 
-**Table C.3.** Onset gates S9 to S16 and the S12 map gate (amendments 49-63)
+**Table C.4.4.** Onset gates S9 to S16 and the S12 map gate (amendments 49-63)
 
 | Amend. | Candidate | Registered gate | Result | Verdict |
 |---|---|---|---|---|
@@ -351,7 +391,7 @@ Source: [src: docs/reports/app/app_fps_protocol_v1.json#amendment_49.progress.re
 
 **S9.** S9 is a clean case of overfitting to a small development set. It was selected on 62 invalid and 36 valid-threat onsets, passed its fresh-development check, and then lost two valid threats on the first test segments, at 18 to 20 km/h ego speed. At low speed a threat in the path with a noisy 1 s range slope can exceed ego speed plus 9 m/s. The remaining test segments were run for reference rates only. [src: docs/reports/app/app_fps_protocol_v1.json#amendment_49.g3_partial.reading] Keys: amendment_49.g3_partial.verdict.
 
-**S10 and S11.** The viewpoint gates tried to recognise an oncoming car by its appearance. They fail because the genuine oncoming threats are also front-view cars on the left (Section C.4). Fine-tuning the classifier raised mean front precision only from 0.190 to 0.274. [src: docs/reports/app/app_fps_protocol_v1.json#amendment_54.result.G2_camera] Keys: amendment_54.result.verdict, amendment_55.result_A.gate_A.
+**S10 and S11.** The viewpoint gates tried to recognise an oncoming car by its appearance. They fail because the genuine oncoming threats are also front-view cars on the left (Section C.4.4). Fine-tuning the classifier raised mean front precision only from 0.190 to 0.274. [src: docs/reports/app/app_fps_protocol_v1.json#amendment_54.result.G2_camera] Keys: amendment_54.result.verdict, amendment_55.result_A.gate_A.
 
 **S13 to S16.** These gates remove invalid onsets by a rule on range, track age, standstill or lateral trajectory. S13 lowers the false rate from 26.2 to 11.8 per hour and costs 23 of 87 valid threats. The pattern repeats from amendment 41 to 63: a rule that removes many invalid onsets also removes real threats, because the camera quantities it needs (range, closing speed, lateral position) are noisy exactly at the onset. Amendment 62 is the one positive step: optical flow (KLT) inside the box separates the groups better than the box centre (AUC 0.853 against 0.667). Amendment 63 used it and failed, so a better signal is not enough when the gate is held to zero threat loss. [src: docs/reports/app/app_fps_protocol_v1.json#amendment_59.result_loso_final]
 
@@ -361,9 +401,9 @@ The error analysis said that the invalid onsets sit in the lane model's ego poly
 
 **Amendment 53.** The PC pipeline in CARLA used a geometric corridor and no lane model. Adding radar range and closing speed reduced false warnings by 43 % on the gate subset (7.25 → 4.14 per hour), against a gate of at least 50 % with a threat miss rate of at most 1 %. The miss rate was 81 % with and without radar. The verdict is FAIL. The lead was selected 2.05 s after the ground truth turned dangerous (median), with or without radar, so the bottleneck is path prediction, not range. The absolute miss rate is inflated by a ground truth that extrapolates constant velocity for 3 s, so only relative comparison is valid. [src: docs/reports/app/app_fps_protocol_v1.json#amendment_53.result.gate_subset.camera_base] Keys: amendment_53.result.gate_subset.camera_radar_corridor_hw1, amendment_53.good_result_gate, docs/reports/app/carla_radar_tradeoff_v53.md#L6-L8, docs/reports/app/carla_radar_tradeoff_v53.md#L51.
 
-**Amendment 54.** CARLA frames were run with the CLRNet lane model. G1 asked for at least three oncoming or adjacent false onsets to be reproduced. G2 asked that a camera gate removes at least half of them without more missed CCF (car crossing front) warnings. Table C.4 shows the results. [src: docs/reports/app/app_fps_protocol_v1.json#amendment_54.result.G1] Keys: amendment_54.result.G2_camera.
+**Amendment 54.** CARLA frames were run with the CLRNet lane model. G1 asked for at least three oncoming or adjacent false onsets to be reproduced. G2 asked that a camera gate removes at least half of them without more missed CCF (car crossing front) warnings. Table C.4.5 shows the results. [src: docs/reports/app/app_fps_protocol_v1.json#amendment_54.result.G1] Keys: amendment_54.result.G2_camera.
 
-**Table C.4.** CARLA with real lane models and the lane student (amendments 54, 56, 57)
+**Table C.4.5.** CARLA with real lane models and the lane student (amendments 54, 56, 57)
 
 | Step | Rule / gate | Result | Verdict |
 |---|---|---|---|
@@ -382,9 +422,9 @@ Three readings follow. First, CARLA with CLRNet lanes does not reproduce the rea
 
 ### C.4.5 The combined test on the map-gate base (amendment 68)
 
-**Amendment 68 (parity and the combined test).** Amendment 68 asked whether any earlier fix on top of S12 (B12), or a calibrated corridor (H1), could improve it. A lane-free Python mirror of the lead selection reproduced only 0.563 of the app's lead rows, because the A73 runs had lanes on. The lane-aware mirror matched 0.99983. All arms were scored by LOSO against B12, with unlabelled new onsets counted pessimistically and optimistically (Table C.5). [src: docs/reports/app/app_fps_protocol_v1.json#amendment_68.addendum_68a.finding] Keys: amendment_68.addendum_68a.change.
+**Amendment 68 (parity and the combined test).** Amendment 68 asked whether any earlier fix on top of S12 (B12), or a calibrated corridor (H1), could improve it. A lane-free Python mirror of the lead selection reproduced only 0.563 of the app's lead rows, because the A73 runs had lanes on. The lane-aware mirror matched 0.99983. All arms were scored by LOSO against B12, with unlabelled new onsets counted pessimistically and optimistically (Table C.4.6). [src: docs/reports/app/app_fps_protocol_v1.json#amendment_68.addendum_68a.finding] Keys: amendment_68.addendum_68a.change.
 
-**Table C.5.** Amendment 68: arms on the B12 base, LOSO against B12
+**Table C.4.6.** Amendment 68: arms on the B12 base, LOSO against B12
 
 | Arm (one change on B12) | False /h (pessimistic) | Invalid removed (pess. / opt.) | Valid threats lost | LOSO score (pess. / opt.) | Verdict |
 |---|---|---|---|---|---|
@@ -411,7 +451,7 @@ Amendments 65, 71 and 72 form a line of work on the app pipeline in CARLA, separ
 
 **Amendment 65 (result).** 336 episodes were planned and 324 were valid, and all 324 ended in a crash. 123 were warnable: PED 92, MOTOb 16, CCRb 8 and REVEAL 7. The result was FAIL on every gate, on the PC path and on the phone. [src: docs/reports/app/app_fps_protocol_v1.json#amendment_65.result_pc.capture]
 
-**Table C.6.** CARLA collisions, app pipeline, no ego reaction (amendment 65)
+**Table C.4.7.** CARLA collisions, app pipeline, no ego reaction (amendment 65)
 
 | Path | G1 (audible ≥ 1.2 s) | G2 (level 1 ≥ 2.0 s) | G3 (avoided) | Median lead time, level 1 / audible |
 |---|---|---|---|---|
@@ -428,7 +468,7 @@ The PC-phone parity test also failed. All 13 episodes warned on both had audible
 
 **ETTC (amendment 66a).** ETTC is the TTC under constant relative acceleration. The rule used the least-squares slope of the track's TTC over the last W seconds (W = 0.5 or 1.0 s) as the derivative. The gate had two parts: CARLA test G1 and G2 at least 0.15 above the amendment 66b base, and, on A73, level ≥ 1 invalid per hour at most 1.10 × S0 (26.21 → at most 28.83) and audible invalid per hour at most 1.10 × 9.75. The A73 part failed for both W without any CARLA run being needed. [src: docs/reports/app/app_fps_protocol_v1.json#amendment_66.66a_ettc.gate]
 
-**Table C.7.** ETTC on the A73 (amendment 66a)
+**Table C.4.8.** ETTC on the A73 (amendment 66a)
 
 | W (s) | Level ≥ 1 invalid per hour (limit 28.83) | Audible invalid per hour (limit 10.72) | Valid threats caught (S0: 87) |
 |---|---|---|---|
@@ -441,7 +481,7 @@ Source: The verdict is FAIL: the derivative of a monocular TTC is too noisy on r
 
 **CAMP inverse-TTC model (amendment 67).** The CAMP FCW model of Kiefer et al. [Kiefer2003] uses three lead states (stationary, moving, braking) and an inverse-TTC style threshold, because accurate lead deceleration is hard to sense. It was ported with the published parameters, in two arms: C0 with lead acceleration zero and C1 with lead acceleration estimated from the slope of the lead speed. The gate was CARLA test G1 at least +0.15 over the 66b base and A73 audible invalid per hour at most 10.72, with imminent threats caught not below S0. [src: docs/reports/app/app_fps_protocol_v1.json#amendment_67.model] Keys: amendment_67.arms, amendment_67.gate.
 
-**Table C.8.** CAMP inverse-TTC model (amendment 67)
+**Table C.4.9.** CAMP inverse-TTC model (amendment 67)
 
 | Check | Gate | C0 | C1 | Verdict |
 |---|---|---|---|---|
@@ -456,9 +496,9 @@ The CAMP model did lift the median audible lead on lead hard braking in CARLA fr
 
 ### C.4.9 New signals (amendment 69)
 
-After amendment 68, no filter on the box and the TTC improved S12. Amendment 69 therefore tried four signals that do not depend on the box or the TTC. Each was an arm on the B12 base, with its gate registered before any number, scored by LOSO as in amendment 68. Table C.9 lists the arms. [src: docs/reports/app/new_signals_v69.md#L9-L10]
+After amendment 68, no filter on the box and the TTC improved S12. Amendment 69 therefore tried four signals that do not depend on the box or the TTC. Each was an arm on the B12 base, with its gate registered before any number, scored by LOSO as in amendment 68. Table C.4.10 lists the arms. [src: docs/reports/app/new_signals_v69.md#L9-L10]
 
-**Table C.9.** New signals (amendment 69)
+**Table C.4.10.** New signals (amendment 69)
 
 | Arm | Signal | Registered gate | Result | Verdict |
 |---|---|---|---|---|
@@ -480,7 +520,7 @@ Source: [src: docs/reports/app/app_fps_protocol_v1.json#amendment_69.result_69a_
 
 Amendment 70 is a confirmation on data never used for the tier. The rule is fixed with no grid: the tier is on when headway (range divided by ego speed, with range from V2-M) is at most 0.8 s, ego speed exceeds 30 km/h and the condition holds for at least 1.0 s. The value h = 0.8 s and the cap of 8 per hour were chosen after the 69c numbers were seen. For that reason 69c was not re-scored as evidence, and the confirmation used the four A73 development segments that 69c had not used and a new CARLA capture with other speeds, gaps and seed (72 episodes). [src: docs/reports/app/app_fps_protocol_v1.json#amendment_70.rule] Keys: amendment_70.why, amendment_70.data.
 
-**Table C.10.** Tailgating tier, confirmation on unseen data (amendment 70)
+**Table C.4.11.** Tailgating tier, confirmation on unseen data (amendment 70)
 
 | Gate | Rule | Result | Verdict |
 |---|---|---|---|
@@ -499,7 +539,7 @@ The first version used the Town04 highway spawns and the same frozen rule E4 (bo
 
 On rear-end cases at or below 50 km/h, 18 of 22 episodes were avoided under scoring v2 (rate 0.818). Under the conservative rescoring of amendment 3 of the v1 protocol it is 15 of 22 (0.682, Wilson 95 % 0.473 to 0.836), where 3 runs counted as invalid are counted as failed. False warnings were 2.05 per 10 minutes in CARLA (6 onsets in 29.31 min, interval 0.75 to 4.46) and 7.33 per 10 minutes on a 30-minute A73 test (32 onsets, of which 22 false, 10 unclear and none a true hazard; 18 of the false onsets were far vehicles). The gate was FAIL. A first examiner review scored the v1 methodology 4.5 of 10, and v2 was written to replace it with controlled scenarios. [src: docs/reports/task2/Task2_Report_charts/ch5_assets/t3_crash/crash_summary_v2.json#gate.rear_le50_avoid] Keys: offrepo:score3_test_highway_b1.0.json#summary.REAR_le50.denom_conservative, fa_carla_v2, fa_a73_test, gate.overall, offrepo:crash_protocol_v2.json#why.
 
-**Table C.11.** Closed-loop collision avoidance, version 1 (Town04)
+**Table C.4.12.** Closed-loop collision avoidance, version 1 (Town04)
 
 | Scoring | Rear-end ≤ 50 km/h avoided | Rate (Wilson lower bound) | False per 10 min (95 % interval) | Gate |
 |---|---|---|---|---|
@@ -507,6 +547,58 @@ On rear-end cases at or below 50 km/h, 18 of 22 episodes were avoided under scor
 | rescoring of amendment 3 of the v1 protocol (3 invalid runs counted as failed) | 15 / 22 | 0.682 ([0.473, 0.836] Wilson 95 %) | 2.05 [0.75, 4.46] | FAIL (rear-end below 0.80) |
 
 Source: [src: docs/reports/task2/Task2_Report_charts/ch5_assets/t3_crash/crash_summary_v2.json#gate]
+
+### C.4.12 All candidate rows
+
+**Table C.4.13.** Which candidate fixes passed their registered gate? (all 43 rows)
+
+| Candidate (amendment) | Registered rule and gate | Result | Verdict |
+|---|---|---|---|
+| VRU persistence, range-slope and closing-speed rules, V1-V3 (17) | false ≤ 1.0 /min or −25 %; recall ≥ 0.70 | offline level function under-recalled the app: 0.636 against 0.709 | FAIL |
+| Lower bound of the ekf_h TTC, z = 1.0 (19) | same | 0.701 /min but recall 0.400 | FAIL |
+| Lower bound with smaller z (21) | fewest false with recall ≥ base − 0.02 | no z keeps recall within 0.02 on dev | NO-GO |
+| Box jitter as the cause (24) | stop if sigma_e ≤ 1.5 px | sigma_e 1.092 px | FAIL, line stops |
+| geo_hold lead on KITTI (25) | false ≤ 1.0 /min or −25 %; recall ≥ 0.70; missed ≤ 2 | false 1.637 /min unchanged; recall 0.709 to 0.827; missed 2 to 1 | FAIL on KITTI; adopted after a passed A73 ABBA (26) |
+| ByteTrack-style tracker, bt and bt_k (29) | precision ≥ A + 0.03; false ≤ A; recall ≥ A − 0.01 | dev false 4.118 /min against 2.471 | not run on the phone |
+| Box smoothing × rule grid (33) | false ≤ 1.0 /min or −25 %; recall ≥ 0.70 | 1.520 /min (−7 %), recall 0.682 | FAIL (two gates) |
+| ABBA with bt_k on the new default (34) | amendment-10 gate; frame rate ≥ 0.95 × A | real onset at 560 s lost; 5.72 Hz against 8.53 Hz | NOT PASS |
+| Detector input 448×800 for hot runs (35) | BDD val mAP50 ≥ 0.5673 | 0.5423 | FAIL |
+| S2 ego speed, S3 required deceleration, S4 driver braking, S5 looming (41) | dev: fewest false with recall ≥ 0.70; one KITTI test confirmation | only S2 (20 km/h) selected; test recall 0.823 to 0.344, 3 of 9 missed | FAIL |
+| S6 repeated onsets at standstill (42, 43) | rule of amendment 41; one KITTI test confirmation | 1.637 to 1.286 /min, recall unchanged, paired interval [−0.979, 0.000]; on A73 dev removes 0 invalid and 1 valid | PASS on the point estimate; not used |
+| S3 under radar braking labels (44) | side benchmark | removes radar-true onsets faster than false (19 to 5 to 1 to 1) | descriptive |
+| Teacher CLRNet ego lane as corridor (46) | excludes ≥ 50 % of invalid; keeps ≥ 90 % of valid threats | 39 % excluded; 53 % kept | FAIL |
+| Camera self-calibration + IMU predicted path (47) | drops ≥ 30 % of invalid and 0 valid | every point drops ≥ 12 valid threats | NOT PASS |
+| Autonomous search 48a-48d (48) | ≥ 19 of 62 invalid dropped, 0 of 36 valid lost; ≤ 4 iterations | best: 19 of 62 invalid, 1 of 36 lost | NOT PASS, stopped |
+| S9 oncoming-left onset gate (49) | g1 fresh dev 0 valid lost; g2 KITTI recall not lower; g3 A73 test once, 0 lost | g1, g2 pass; g3: 2 valid threats lost on 0.67 h at 18-20 km/h | FAIL (g3) |
+| ByteTrack association on labelled dev (50) | 0 valid removed, ≥ 1 invalid removed | bt 6 invalid / 5 valid removed; bt_k 8 / 10 | FAIL |
+| S10 viewpoint gate (51) | 0 valid threats dropped on dev | 2-3 valid lost at every threshold | NOT PASS |
+| S11 expansion ratio (52) | rule of amendment 49 on dev | loss-free only at ratio ≥ 3.0, which drops 1 of 62 invalid | NOT ADOPTED |
+| S10v2 viewpoint classifier fine-tuned on 480 crops (55) | mean front precision ≥ 0.90 and ≥ old | 0.274 against 0.190 | FAIL |
+| S13 range persistence (59) | LOSO score > 0; no segment loses ≥ 2 | 11.8 false /h; 23 of 87 lost; score −187 | FAIL |
+| S14 standstill launch (59) | same | 23.5 false /h; 5 of 87 lost; score −42 | FAIL |
+| S13 + S14 + S12 combined (59) | same | 10.4 false /h; 28 lost; score −233 | FAIL |
+| E1 lateral speed dominated by ego yaw (60) | valid-threat median ≤ 0.5 m/s and −25 %; AUC +0.05 | AUC 0.789 raw, 0.782 compensated | NEGATIVE |
+| S15 young-and-far track (61) | dev: 0 valid lost, ≥ 10 invalid removed | every grid point loses the same 2 valid threats | FAIL |
+| KLT lateral motion inside the box (62) | AUC +0.05; coverage ≥ 50 of 62; valid-threat median ≤ 0.5 m/s | AUC 0.853 against 0.667; coverage 62 of 62; median 0.447 m/s | PASS (signal step only) |
+| S16 miss-distance gate on KLT or box (63) | dev: 0 valid removed, ≥ 10 invalid removed | every half-width removes ≥ 13 of 36 valid threats | FAIL |
+| Radar range and closing speed in CARLA (53) | false −50 %; threat miss ≤ 1 % | −43 % (7.25 to 4.14 /h); miss 81 % with and without radar | FAIL |
+| Camera gates S9, S10, S11 in CARLA (54) | remove ≥ 50 % of 10 oncoming or adjacent false onsets, no more CCF misses | S9 removes 4 / 3 / 1, CCF misses rise 19 to 29 / 24 / 23; S10 removes 4 / 0 / 0; S11 0 | FAIL |
+| Lane student fine-tuned on owner ego pairs (56a, 56b) | +10 points ego-pair match; G3 ≥ 0.8727; CULane F1 ≥ 0.7586 | +1.56 points (82.81 % against 81.25 %); G3 and F1 pass | FAIL |
+| Lane fine-tune, early stop at seed 17 (57) | held-out CARLA oncoming or adjacent false −50 %; owner val; G3 and CULane | 50 to 46 (ratio 0.92); owner val 81.25 to 87.50 % | FAIL on (a) |
+| Calibrated corridor H1 on the map-gate base (68) | LOSO score > 0, no segment loses ≥ 2 | 5 valid lost; score −52 / −40 (pessimistic / optimistic) | FAIL |
+| S13-S16 re-run on the map-gate base (68) | same | 5 to 32 valid lost; scores −42 to −283 | FAIL |
+| ETTC, constant relative acceleration (66a) | A73 level-1 false ≤ 28.83 /h; audible ≤ 10.72 /h | 56.46-67.88 /h; audible 16.13-16.47 /h; 78-82 of 87 caught | FAIL |
+| CAMP three-tier inverse-TTC model (67) | CARLA G1 +0.15; A73 audible invalid ≤ 10.72 /h | G1 5 / 62; audible invalid 38.65 and 77.29 /h | FAIL |
+| OSM lane count and traffic signals, S17u / S17s (69a) | LOSO score > 0 | lane count on 6 % of ways: 0 removed; signals: 0 removed, 5 lost | FAIL |
+| Driver already braking, S18 / S4 (69b) | same | S18 removes 2, loses 1 (score −8); S4 0 and 0 | FAIL |
+| Headway tier (69c) | A73 ≤ 6 /h; ≥ 80 % of CARLA braking-lead cases ≥ 1.2 s before impact | A73 2.01 /h; CARLA 0 of 24 (design flaw of the gate) | FAIL |
+| Tailgating tier, confirmation on unseen data (70) | A73 ≤ 8 /h; ≥ 0.8 of tailgating collisions covered | A73 3.00 /h; 26 / 36 = 0.722 | FAIL |
+| Brake-light classifier (69d) | F1 ≥ 0.90 on CARLA cars; ≥ 0.80 on A73 cars | 0.6074 and 0.2105 | FAIL |
+| Rider height prior (73) | range error gate; A73 no harm, 0 valid lost | range passes; 1 valid lost; false 24.20 to 25.88 /h | FAIL (G2) |
+| Imminent tier (64) | c1-c4 (Section 4.4.3) | c3 0.90 s against ≥ 1.0 s; c4 kappa 0.0 | FAIL |
+| S12 map gate (59) | LOSO score > 0; no segment loses ≥ 2 | 6 invalid removed; 0 of 87 lost; score +6 | PASS offline; ABBA failed (Section 4.3.4) |
+
+Source: [src: docs/reports/app/app_fps_protocol_v1.json#amendment_59.result_loso_final]
 
 ## C.5 Section 4.5: comparison with open-source systems
 
@@ -692,7 +784,7 @@ The ekf_h TTC of OURS and the NAIVE baseline (raw box-scale TTC) follow the box-
 
 ### C.6.1 LiteRT runtime spike settings on the A73
 
-Table C.5.1. How does the LiteRT setting change the p50 per call on the A73 (LiteRT 2.3.2, detector input 544×960)?
+Table C.6.1. How does the LiteRT setting change the p50 per call on the A73 (LiteRT 2.3.2, detector input 544×960)?
 
 | Setting | Detector YOLO11n (ms) | Lane student (ms) |
 |---|---|---|
@@ -707,7 +799,7 @@ Source: [src: docs/reports/app/app_fps_protocol_v1.json#amendment_1c.spike_6_lit
 
 ### C.6.2 What each detector latency figure times
 
-Table C.5.2. Which operation does each detector latency figure measure?
+Table C.6.2. Which operation does each detector latency figure measure?
 
 | Figure | What is timed | Value (p50) |
 |---|---|---|
@@ -724,7 +816,7 @@ The D-d TFLite fp16 file (`yolo11n_e5_544x960_fp16_dd.tflite`) is 5,397,928 byte
 
 ### C.6.4 Runs behind each measurement
 
-Table C.5.3. How many runs stand behind each deployment measurement?
+Table C.6.3. How many runs stand behind each deployment measurement?
 
 | Measurement | Runs |
 |---|---|
@@ -741,7 +833,7 @@ Source: [src: docs/reports/app/app_fps_v1.json#n_valid] [src: docs/reports/app/f
 
 ### C.6.5 Time at each thermal status, hot-phone ABBA
 
-Table C.5.4. How is the time of each hot-phone run shared between thermal statuses, and what frame rate does each status give?
+Table C.6.4. How is the time of each hot-phone run shared between thermal statuses, and what frame rate does each status give?
 
 | Run | NONE (share / Hz) | LIGHT | MODERATE (cap p50 in brackets) | SEVERE (cap p50) |
 |---|---|---|---|---|
@@ -754,7 +846,7 @@ Source: [src: docs/reports/app/thermal_fps_v18.md#L28-L31].
 
 ### C.6.6 Ladder v27: each rung swaps one part towards the phone
 
-Table C.5.5. What does each rung of the v27 ladder (16 KITTI clips, on40 gate, scorer `pc_ttc_kitti.py`) change?
+Table C.6.5. What does each rung of the v27 ladder (16 KITTI clips, on40 gate, scorer `pc_ttc_kitti.py`) change?
 
 | Rung | What changes | Precision | Recall | False warnings per min | Missed events |
 |---|---|---|---|---|---|

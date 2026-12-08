@@ -1,0 +1,79 @@
+amendment,first_commit,date,protocol_first,n_commits,first_subject
+1,f07a4ff2,2026-11-04T04:54:27+07:00,0,15,"lane fps: LaneVariants (640 int8, 640 split TFLite GPU + ORT head), pluggable ClrnetBackend, bench variants, app-path VAL + split tools, protocol amendment 1"
+2,791dc9da,2026-10-17T03:39:48+07:00,0,8,"docs(report): 4.10 re-scored under amendment 2 (avoided requires braking; relative impact speed): rear-end <=50 km/h 18/22 (valid-warning 16/22), highway 23/34, pedestrians 0/14 test / 0/16 dev; per-rule numbers in summaries; labeller, tie-break and oracle disclosed"
+3,ab971b7b,2026-11-04T12:59:39+07:00,0,5,"lane fps: amendment 3, fps over requested duration, report JSON + charts, demo lane_mode"
+4,4cef44ad,2026-11-05T17:59:27+07:00,0,13,release protocol v1 amendment 4: accept baseline v1 SEVERE-pause runs; charging runs invalid
+5,1911531f,2026-11-05T18:00:46+07:00,0,10,release protocol v1 amendment 5 (user): re-run incomplete baseline runs instead of accepting them
+6,9e481dd6,2026-11-20T00:38:27+07:00,0,13,"app_fps_protocol_v1 amendment 6 (registered before results): VP plausibility filter, virtual lane display, setup screen; NL/JA/OV metrics"
+7,a4f6f5f9,2026-11-20T10:37:49+07:00,0,2,"amendment 7/7b: lead_ext off|p1|p1b (LeadExt in LeadSelector / LeadHold, ego lanes >= 5 points for p1b), FpsConfig + queue extra, LeadExtTest + test_lead_ext_replay; gradle proto/adastest/marking + assemble exit 0, pytest tests/phone 457 passed"
+8,f0a9ce57,2026-11-20T13:17:27+07:00,0,2,"amendment_8 registered (A lane_every_max 5, B lane_hud_smooth=fit shared-VP road-model HUD fit) before any amendment 8 result"
+9,e1e265ae,2026-11-20T16:28:25+07:00,0,1,"amendment 9 sweep results (S0,S2,S3,S1,S5; S4/S6 cut by StopAt): S0 adaptive ranks 1 (only combo keeping real 560 s onset, 0 false); fixed det schedules lose TTC onset; no default change"
+10,d16d763e,2026-11-20T20:55:48+07:00,0,3,"amendment 10 results: screening S7/S4/S6 (C = S7) + 20-min confirmation S0 vs S7 (S7 passes all 5 registered conditions, thermally confounded: S0 56% at cap 5); A/B video for owner; no default change"
+11,6e5a30f2,2026-11-20T21:26:33+07:00,0,2,"amendment 11 code: lane_exist_margin (UfldV2Decoder + mirror, continuity-gated), lane_grow, lead_hold_recheck extras (off = bit-identical); lane_replay --logits-all + A1/A2/A1A2 variants; lead_ext_replay l2 mode + --lanes-from; lane_top_row.py; tests (pytest tests/phone 471 passed; gradle testProto/testAdastest + assembleAdastestDebug exit 0)"
+12,f2fad742,2026-11-21T00:31:39+07:00,0,12,"amendment 12 code: htp_perf extra (QNN htp_performance_mode of the lane session, burst = unchanged, logged as lane_htp_perf) and ttc_gate=on40e (on40 + TTC dropped when closing > fused ego speed + 3 m/s, ego >= 3 m/s); queue keys; A12ExtrasTest (gradle testAdastestDebugUnitTest 607 tests 0 failures, assembleAdastestDebug exit 0)"
+13,f094d24a,2026-11-21T09:04:32+07:00,1,5,"protocol: register amendment 13 (D2 ignore-aware pseudo-labels, D1H hybrid lanes) before results"
+14,29c37684,2026-11-21T21:40:26+07:00,0,4,"amendment 14 registered (Khang v13 depth/TTC: PC KITTI, phone KITTI, A73 replay, rules); v13 rows -> tracks.csv converter + tests"
+15,e68ba8ac,2026-11-22T00:01:34+07:00,0,2,"amendment 15 registered (T3 rules R1/R2/R3, gates PC KITTI / A73 / phone KITTI / parity / latency / ABBA D15); a14 check: phone D5 == Python on the phone boxes (16/16 seqs, 1e-5)"
+16,2626ebe5,2026-11-22T01:37:42+07:00,0,4,"amendment 16 registered (G1: reverse-order ABBA S0 vs S7 with lane D2, amendment 10 gates; interactive default -> measured TTC stack after video approval)"
+17,8bdaebef,2026-11-22T01:38:18+07:00,0,2,"amendment 17 registered (G2: VRU TTC candidates V1 persistence, V2 range-slope TTC, V3 closing >= 1.5 m/s; gates)"
+18,ca8842d3,2026-11-22T01:42:51+07:00,0,4,amendment 18 registered (G3: thermal policy app_v10 = v9 with MODERATE headroom cap 10 instead of 5) + thermal/FPS analysis script
+19,35e63ffc,2026-11-22T12:18:03+07:00,1,2,"protocol: register amendment 19 (P_vru3 persistence, U1 confident-warning EKF lower bound) before any number"
+20,0ff680e3,2026-11-22T15:56:22+07:00,0,4,"amendment 18 (G3) FAIL: v10 B 8.90/5.75 Hz < 10, SEVERE 10-47 %; default lost marginal 560 s warning when hot; register amendment 20 (app_v11 det every 2 at MODERATE+), not run"
+21,69402f8e,2026-11-22T16:38:57+07:00,1,2,protocol: register amendment 21 (U1 z selection on KITTI dev 0004/0009/0013) and 22 (replay_prefetch) before any number
+22,dc5cbeb4,2026-11-22T16:39:09+07:00,0,2,amendment 22: ABBA keeps the owner rule thermal 0 at every run start (edited before any number)
+23,3962d13a,2026-11-22T18:22:33+07:00,1,2,"protocol: register amendment 23 (H3 PC with on40, descriptive) and 24 (H1 phone sigma_e from dev box jitter) before any number"
+24,97fdae04,2026-11-22T18:23:38+07:00,0,1,amendment 24 rejected by stop rule (phone sigma_e 1.09 px <= 1.5); register amendment 25 (lead=geo_hold on phone KITTI) before any number
+25,97fdae04,2026-11-22T18:23:38+07:00,0,1,amendment 24 rejected by stop rule (phone sigma_e 1.09 px <= 1.5); register amendment 25 (lead=geo_hold on phone KITTI) before any number
+26,837af42f,2026-11-22T19:24:21+07:00,1,3,protocol: register amendment 26 (geo_hold A73 ABBA vs PC reference); queue: allow F16 extra lead
+27,b927181f,2026-11-22T19:35:24+07:00,1,3,"protocol: register amendment 27 (descriptive P1 component ladder, P2 PC on 16 clips, P3 A73 no-ego-lane share) before any number"
+28,9585ddf8,2026-11-22T19:53:02+07:00,0,2,amendment 27 follow-up observations (detector not the main cause; SimpleTracker fragments tracks); register amendment 28 (ByteTrack re-tracking of phone detections) before any number
+29,0681a6ed,2026-11-22T20:05:01+07:00,1,2,protocol: register amendment 29 (ByteTrackLite tracker=bt behind an extra; detector runtime parity) before any number
+30,772dc926,2026-11-22T20:57:38+07:00,1,2,"protocol: register amendments 30-32 (selection set, T1 bt_k on phone, T2 jitter methods M0-M4 + distill condition) before any number"
+31,c8800ac6,2026-11-22T21:39:26+07:00,0,1,amendment 31 result: bt_k on the phone brings box jitter to PC level (0.514 px); dev false warnings stay high; t3_grid + R2 VRU range gate
+32,cb40f535,2026-11-22T21:09:30+07:00,0,6,"amendment 32 dev results (provisional) + register amendment 33 (T3 search space / selection on dev + CARLA); box_jitter, carla_replay_prepare/score, smooth_replay, sigma_e override, tests"
+33,cb40f535,2026-11-22T21:09:30+07:00,0,1,"amendment 32 dev results (provisional) + register amendment 33 (T3 search space / selection on dev + CARLA); box_jitter, carla_replay_prepare/score, smooth_replay, sigma_e override, tests"
+34,c3b07279,2026-11-23T12:07:46+07:00,1,2,"protocol: register amendment 34 (ABBA G8: interactive default + tracker bt_k on the A73, gates of amendment 10 + frame Hz >= 0.95 A) before any number"
+35,4db76af9,2026-11-23T15:23:56+07:00,1,5,"protocol: register amendment 35 (det_variant 448x800_fp16_dd: same D-d weights at 0.69x input pixels; BDD mAP50 >= G1 0.5673, ABBA G9 frame Hz B >= A + 0.5 + amendment-10 gates) before any number"
+36,277cea64,2026-11-23T19:22:32+07:00,0,3,"amendment 36 (before any number): KITTI FCW at 5 Hz vs 10 Hz, PC pipeline D-d and D1 on the H.264 clips, descriptive"
+37,1c7ed59d,2026-11-23T20:00:47+07:00,0,2,"amendment 37 (before any number): FCW false-warning plan audit, tier-2 A73 protocol (IVBSS hand labels, dev/test split, 4.31 h with IMU+GPS), amend-36 hysteresis note corrected"
+38,3ab562c2,2026-11-23T20:15:54+07:00,0,1,"amendment 38/38b: ego signals; IMU windows 60 s gravity / 1 s low-pass (2 s removed braking, r 0.1 -> 0.69-0.93 on 15 A73 segments); tests 6 passed"
+39,aca552c4,2026-11-23T20:30:03+07:00,0,4,"amendment 39c (before any number): comma2k19 side benchmark protocol (EON intrinsics from openpilot v0.7.10, comma FP definition)"
+41,0b27b479,2026-11-23T20:19:08+07:00,0,2,"amendment 41 (before any number): S2-S5 suppressor grids on KITTI phone geo_hold runs, dev selection rule, one-time test confirmation"
+42,c8da495f,2026-11-23T21:21:52+07:00,0,7,"amendment 42 (before any number): S6 standstill onset suppression grid, KITTI dev selection, comma2k19 side readout"
+43,8d91ee96,2026-11-23T21:50:45+07:00,0,3,"amendment 43 (before any number): 42c S6 r0 vs r10 on A73 dev with hand labels, KITTI test-2 0018/0019 proposed (owner approval, D3 overlap), paired bootstrap rule"
+44,2b6b48a0,2026-11-23T21:51:30+07:00,0,2,amendment 44 (before any number): S3 required-decel gate on comma2k19 with hard-braking event recall (comma definition) + radar false/h
+45,b5a6b7e2,2026-11-23T22:29:18+07:00,0,2,"amendment 45 step 1: a73_label_onsets --diag (lanes, all tracks, lead id/age/lanes overlay + diag_features.csv); 11 tests passed, no-flag output identical"
+46,e5066245,2026-11-23T23:12:45+07:00,0,2,"amendment 46 (before any number): CLRNet teacher vs deployed lane student at the 107 labelled A73 dev onsets, decision rule"
+47,58fcbcac,2026-11-23T23:17:22+07:00,0,2,"amendment 47 (before any number): lane-width camera calibration + IMU yaw-rate predicted-path corridor, evaluated on the 107 labelled dev onsets"
+48,dab6ac91,2026-11-23T23:21:28+07:00,0,5,"amendment 48 (before any number): autonomous loop goal (>=30 % invalid dropped, 0 valid threats lost, max 4 iterations) + 48a temporal-lateral / cut-in gate"
+49,2975e000,2026-11-23T23:25:39+07:00,0,7,"amendment 49 (before any unseen number): S9 oncoming-left onset gate, goal changed to zero-loss improvement with owner approval, gates fresh dev / KITTI / A73 test"
+50,1f44472a,2026-11-23T23:43:10+07:00,0,2,"amendment 50 (before any number): ByteTrack re-track of labelled A73 dev runs, onset label scoring"
+51,e952778d,2026-11-24T01:43:19+07:00,0,5,"amendment 51 (before any number): S10 viewpoint gate plan, 51a CLIP zero-shot separability check"
+52,c994eeee,2026-11-24T02:00:44+07:00,0,2,"amendment 52 (before any number): S11 = ground-plane expansion ratio + viewpoint + not-converging, R1-R4 plan"
+53,2eead8cb,2026-11-24T02:52:48+07:00,0,6,"amendment 53 (before any number): CARLA radar ablation + false/miss trade-off, scenarios ONC_PASS/ONC_NARROW/CCFhos/CCFtap/VN_MIX, gate >=50 % false reduction at miss <=1 %"
+54,cb5e12db,2026-11-24T10:25:53+07:00,0,4,"register amendment 54: CARLA + CLRNet lane lead selection, G1 reproduction / G2 radar gates (before any number)"
+55,ef979591,2026-11-24T11:52:18+07:00,0,2,"register amendment 55: S10v2 (A73 fine-tuned viewpoint + ray angle + motion cross-check + passing clearance), before any number"
+56,0aac121b,2026-11-24T12:19:19+07:00,0,8,"register amendment 56: lane-model fix; step 0 owner painted-line ceiling (gate 50 %), step 1 CARLA with the real a13d2 student"
+57,6bd8619e,2026-11-24T16:28:58+07:00,0,5,"register amendment 57: lane student retrain with CARLA auto lanes + BDD100K yellow centre lines + owner labels; early stop gates, powered phone confirmatory test"
+58,752cc376,2026-11-24T21:37:43+07:00,0,6,"register amendment 58: openpilot comparison (A73 test segments + comma2k19 + A73 HTP latency), official S0 number, S9/S10 new 1:10 trade-off gate on untouched segments"
+59,2fb3a102,2026-11-25T00:15:49+07:00,0,13,"register amendment 59: S12 OSM divided road, S13 range persistence, S14 standstill+launch, L57 lanes; LOSO 1:10 gate (before numbers)"
+60,c35a1ad5,2026-11-25T11:57:03+07:00,0,2,amendment 60: register E1 (yaw-compensated lateral speed diagnostic on A73 dev) before any number
+61,1d6a8b31,2026-11-25T12:00:24+07:00,0,3,amendment 61: register S15 young-track far-range onset gate (dev stage then LOSO) before any number
+62,44086d4e,2026-11-25T12:10:17+07:00,0,2,"amendment 62: register KLT in-box lateral motion diagnostic (A73 dev, offline) before any number"
+63,72ed731b,2026-11-25T12:16:53+07:00,0,2,"amendment 63: register direction-aware miss-distance gate (box A / KLT B, dev stages then LOSO) before any number"
+64,9dd97072,2026-11-25T12:35:06+07:00,0,3,"amendment 64: register two warning tiers (advisory visual / imminent audible), single-rater tier labels with test-retest kappa, before any number"
+65,5bfe3d2b,2026-11-25T17:59:48+07:00,0,10,"register amendment 65: CARLA imminent collisions (LBRAKE/REVEAL/CUTIN/PED), PC gate + phone parity"
+66,67ea1415,2026-11-25T20:03:49+07:00,0,2,"register amendment 66: 66b horizon correction (CARLA eval setup) + 66a ETTC warning level, before any number"
+67,216295e9,2026-11-25T20:25:06+07:00,0,2,"register amendment 67: CAMP 3-tiered inverse-TTC audible alert (C0/C1), before any number"
+68,5ed03c51,2026-11-25T21:12:03+07:00,0,5,"register amendment 68: re-evaluate fixes 59-67 + calibrated corridor H1 on the S12 base (B12), before any number"
+69,39085947,2026-11-25T22:32:30+07:00,0,4,"register amendment 69: OSM context S17, driver-reacting S18, headway visual tier, CARLA-trained brake light (A73 test) on B12, before any number"
+70,f3e40b52,2026-11-26T01:02:25+07:00,0,1,"register amendment 70: tailgating tier h 0.8 confirmed on fresh data (A73 dev + new CARLA), cap 8/h"
+71,e74e2260,2026-11-26T01:21:18+07:00,0,1,"register amendment 71 (NHTSA NCAP FCW scenarios in CARLA), 72 (oracle ladder) and stats_plan_v1 before any number"
+73,e62ac8b9,2026-11-26T02:04:53+07:00,0,1,"register amendment 73: rider range prior from KITTI (real data), gates G1 CARLA range + G2 A73 no-harm"
+74,6c3a7494,2026-11-26T02:09:29+07:00,0,1,register amendment 74: on-device comparison OURS vs NAIVE on the 11 A73 segments (fairness + claims rule) before any run
+75,e64e2753,2026-11-26T02:35:20+07:00,0,1,"register amendment 75: fair comparison with 5 open-source ADAS projects (two tiers, blind owner labels, bootstrap claims) before any download or number"
+76,eaa26d8d,2026-11-26T20:46:21+07:00,0,3,"amendment 76: register lead-selection ablation OURS vs OURS_PC (V1 corridor on phone runs, V2 geo_hold+lanes on PC runs; V3 not runnable)"
+77,f104aea9,2026-11-28T21:54:58+07:00,1,3,"protocol: register amendment 77 (two-tier OURS + shadow NAIVE warning: visual OR, audible AND), before any number"
+78,a6926962,2026-11-28T22:23:56+07:00,1,2,"protocol: register amendment 78 (fusion score, steer hold, undivided S12 away from junctions), before any number"
+79,45bb81f3,2026-11-28T22:35:04+07:00,1,2,"protocol: register amendment 79 (TTC warn threshold operating curve, descriptive), before any number"
+80,1cd239f5,2026-11-29T02:47:21+07:00,1,16,"protocol: register amendment 80 (right wheel path warning, prototype feature, no gate), before code"

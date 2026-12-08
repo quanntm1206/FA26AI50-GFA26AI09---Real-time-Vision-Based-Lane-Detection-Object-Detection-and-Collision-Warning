@@ -1,0 +1,88 @@
+[
+ {
+  "op": "rename",
+  "why": "Table 2.1 Quan row: name the Kotlin ports of the range/TTC chain (credit split with Khang)",
+  "para": "Lane detection; Android app integration; protocol, labelling and evaluation",
+  "new": "Lane detection; object detection used in the app; Android app integration and the Kotlin ports of the range and TTC chain; protocol, labelling and evaluation"
+ },
+ {
+  "op": "rename",
+  "why": "Table 2.1 Khang row: V2-M and EKF-h shipped in the app come from his range v4/v7 studies (commits 79225938, d9bd234b, f9689e0e)",
+  "para": "Distance and TTC; integrated PC pipeline",
+  "new": "Distance and TTC: the range estimator V2-M and the TTC filter EKF-h used in the app, the v13 depth D5 (tested, not adopted) and the PC pipeline"
+ },
+ {
+  "op": "rename",
+  "why": "Table 2.1 Triet row: separate pipeline, not used in the results (team decision 2026-12-09)",
+  "para": "Object detection and tracking",
+  "new": "Object detection and tracking (separate pipeline, not used in the results)"
+ },
+ {
+  "op": "replace",
+  "why": "II.1.1: replace the commit-count sentence with each member's evidence; Khang's two repositories imported into main (merge commits 15bee478, 66b19416); repository is public (GitHub API visibility=public, 2026-12-09)",
+  "old": "The team shared code in one GitHub repository; its experimental branch (final_RP) has 878 commits between 21/09/2026 and 29/11/2026.",
+  "new": "The team shared code in one public GitHub repository. Do Khang built the distance and TTC research line (range versions v4 to v13, the PC pipeline ADAS_Pipeline_v1, the v13 depth D5 and the research cues L1, OX-M and OX-S) in two repositories of his own, which were later imported into the main branch with their history (folder Phân chia/Khang). The range estimator V2-M and the TTC filter EKF-h that the app ships come from his range v4 and v7 studies and were ported to the app in Kotlin by the team leader; D5 was ported under amendment 14 and did not pass its phone gates. Nguyen Minh Triet built a separate object detection and tracking pipeline (YOLOv10 n/s/m with ByteTrack, trained on Kaggle). It was not integrated into the app, and its results came from a different data split and set-up, so this report neither uses them nor compares them with the shipped detector."
+ },
+ {
+  "op": "replace",
+  "why": "IV.3 range: origin of V2-M (Khang range v4, commit 79225938)",
+  "old": "The shipped V2-M (v2m) keeps the formula but changes what Hc means.",
+  "new": "The shipped V2-M (v2m), from Do Khang's range v4 study and ported to the app in Kotlin, keeps the formula but changes what Hc means."
+ },
+ {
+  "op": "replace",
+  "why": "IV.3 TTC: origin of EKF-h (Khang range v7, commits d9bd234b, f9689e0e)",
+  "old": "The shipped filter ekf_h is an extended Kalman filter whose state",
+  "new": "The shipped filter ekf_h, from Do Khang's range v7 study and ported to the app in Kotlin, is an extended Kalman filter whose state"
+ },
+ {
+  "op": "rename",
+  "why": "Source list: state the repository's real visibility (public, GitHub API 2026-12-09) and the import",
+  "para": "public repository, not copied",
+  "new": "public repository; imported with its history under Phân chia/Khang (merge commits 15bee478 and 66b19416)"
+ },
+ {
+  "op": "rename",
+  "why": "Source list: the branches were NOT merged into main before; now their history is imported (khang/import-history)",
+  "para": "cited by branch and commit; both branches have been merged into the main branch",
+  "new": "cited by branch and commit; the history of both branches is part of the main branch"
+ },
+ {
+  "op": "replace",
+  "why": "Appendix E: ext75 count measured 2026-12-09 (30 passed, 1 skipped)",
+  "old": "python -m pytest tests/ext75 -q (27 passed, 1 skipped at the time of writing).",
+  "new": "python -m pytest tests/ext75 -q (30 passed, 1 skipped on 9 December 2026)."
+ },
+ {
+  "op": "replace",
+  "why": "IV.2 data: GPS of the drive IS in the public repo (s12_gps.csv.gz fixture, scenario_NN_gps.csv)",
+  "old": "daytime only, and no coordinates are published.",
+  "new": "daytime only, and the GPS track of the drive is in the public repository (Section IV.7)."
+ },
+ {
+  "op": "replace",
+  "why": "IV.7 ethics: correct 'no coordinates are published' (repository is public and holds the GPS track)",
+  "old": "the match to the offline OpenStreetMap table of divided roads; no coordinates are published.",
+  "new": "the match to the offline OpenStreetMap table of divided roads. The GPS track of the test drive is published in the public repository, as a parity-test fixture of the map gate and as the GPS files of the ten demo scenarios in the app, so the route of the drive can be seen."
+ },
+ {
+  "op": "rename_nth",
+  "why": "Table E.1 GPS row status: partly released, not withheld",
+  "after": "GPS and IMU logs",
+  "para": "withheld",
+  "n": 1,
+  "new": "partly released"
+ },
+ {
+  "op": "rename",
+  "why": "Table E.1 GPS row reason",
+  "para": "coordinates of the drive",
+  "new": "the GPS track of the test drive is in the public repository (map-gate parity fixture and the GPS files of the ten demo scenarios); the IMU logs and the other GPS logs are withheld"
+ },
+ {
+  "op": "replace",
+  "why": "VII limitations: the GPS track is public",
+  "old": "Phone runs record model hashes but not the app commit.",
+  "new": "The GPS track of the test drive is in the public repository. Phone runs record model hashes but not the app commit."
+ }
+]
