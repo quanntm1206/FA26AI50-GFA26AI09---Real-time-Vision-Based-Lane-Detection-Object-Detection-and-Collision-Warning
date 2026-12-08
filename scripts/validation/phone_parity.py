@@ -933,6 +933,8 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
+    if hasattr(sys.stdout, "reconfigure"):  # --help contains non-ASCII; a cp1252 Windows console cannot print it
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     args = build_parser().parse_args(argv)
     if args.cmd == "prepare":
         prepare_set(
