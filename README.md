@@ -327,13 +327,14 @@ split is in [`docs/assignments/`](docs/assignments/).
 | `scripts/phone/`, `scripts/carla/`, `scripts/ext75/`, `scripts/lane/` | Replay, scoring, simulation and comparison code |
 | `object_rv2/` | Detector training, export and TTC metrics |
 | `src/adas_baselines/`, `configs/`, `notebooks/` | Baseline package, frozen configs and notebooks |
-| `Phân chia/` | Per-member work areas and the shared integration contract and gates; who did what, with the git evidence, is in [`CONTRIBUTORS.md`](CONTRIBUTORS.md) |
+| `Phân chia/` | Per-member work areas (kept for the record of who did what) and the shared integration contract and gates; who did what, with the git evidence, is in [`CONTRIBUTORS.md`](CONTRIBUTORS.md) |
 | `tests/` | Python tests |
 | `docs/reports/app/app_fps_protocol_v1.json` | Registered protocol and amendments of the app study |
 | `docs/reports/final_RP_data/` | Labels, score files and run logs behind the thesis numbers (`MANIFEST.json` has sha256) |
 | `docs/reports/final/capstone_drafts/` | Report sources, figures and source checks |
 | `docs/README.md` | Index of the documentation |
-| `archive/` | Early app shell, drafts and inventories kept for the record ([`archive/README.md`](archive/README.md)) |
+| `archive/` | Early app shell, drafts and inventories kept for the record ([`archive/README.md`](archive/README.md)); not used by the app or the thesis numbers |
+| `apps/android/app/src/proto/assets/scenarios/` | The 10 blurred demo clips (151 MB) that the APK build packs as assets; kept in git so the APK builds from a clean clone |
 
 ## Reproduce the numbers
 
@@ -345,6 +346,12 @@ python scripts/ext75/ch4c_tables.py
 python -m pytest -q tests/ext75
 python scripts/check_numbers.py
 ```
+
+The same commands work in bash (Linux, macOS, WSL). `pyproject.toml` pins every package the tests import;
+`requirements-lock-py311.txt` is the full `pip freeze` of the team's Python 3.11 environment, for anyone who wants the
+exact set (`python -m pip install -r requirements-lock-py311.txt`). Code that reads data outside git takes its location
+from environment variables, not from the team's drives: `QUAN_LANE_ARTIFACTS` (lane artifact tree),
+`CARLA_ROOT` (CARLA 0.9.16 install), `ADAS_DEMO_HOME` (PC demo clips and recordings, default `~/adas_demo`).
 
 `python -m pytest -q` runs the whole suite; tests that need datasets, weights or run folders outside git are marked
 `needs_data` and skipped by default (`-m needs_data` runs them). [`scripts/INDEX.md`](scripts/INDEX.md) lists every
@@ -369,6 +376,9 @@ cd apps/android
 .\gradlew.bat :app:testProtoDebugUnitTest :app:assembleProtoDebug
 ```
 
+On Linux or macOS: `cd apps/android && ./gradlew :app:testProtoDebugUnitTest :app:assembleProtoDebug`.
+`apps/android/local.properties` is ignored by git.
+
 The APK is written to `apps/android/app/build/outputs/apk/proto/debug/`.
 
 The `s12` gate reads the offline road table `apps/android/app/src/proto/assets/osm_divided_hcm.bin` (4.4 MB, sha256
@@ -381,7 +391,7 @@ available under the Open Database Licence (ODbL) 1.0; see [`THIRD_PARTY.md`](THI
 ## License
 
 The team's own code is licensed under the GNU Affero General Public License v3.0 ([`LICENSE`](LICENSE)),
-Copyright © 2026 the team members listed above. This licence covers only the team's code. Model weights, datasets and
+Copyright © 2026 the team members listed above (see [`NOTICE`](NOTICE)). This licence covers only the team's code. Model weights, datasets and
 third-party code keep their own licences (see below); BDD100K and CULane may be used for non-commercial research only.
 
 The comparison scripts in `scripts/ext75/` re-implement the warning logic of the open-source systems for evaluation
@@ -407,6 +417,9 @@ plates blurred with Meta EgoBlur Gen2 (`scripts/ext75/blur_clip.py`, score thres
 hand-placed boxes for registration numbers painted on truck, bus and van bodies, which the plate model misses. Every clip was checked
 by eye after blurring (one frame every 2 s, full-resolution crops of nearby vehicles); the per-clip blur logs are in
 `scripts/demo/blur/`. Frame count, frame size, frame rate and duration are unchanged.
+
+`apps/android/app/src/proto/assets/models/phone_models_manifest.json` and `int8_parity.json` record the path of the
+export machine for provenance only. They are left exactly as shipped in the APK, so the repository matches the release.
 
 This repository is **public**, at the committee's request. It contains the GPS track of the test drives: the parity-test fixture
 `apps/android/app/src/testProto/resources/s12parity/s12_gps.csv.gz` and the 10 scenario tracks

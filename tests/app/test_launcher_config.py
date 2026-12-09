@@ -27,8 +27,12 @@ def L():
 
 def test_defaults_when_config_missing(tmp_path, L):
     cfg = L.load_config(tmp_path / "missing.json")
-    assert cfg["repo_wsl"] == "/mnt/e/wt_cursor_proto"
-    assert cfg["wsl_distro"] == "Ubuntu-E"
+    # no config file: the repo is this checkout, nothing points at a team machine
+    assert cfg["repo_win"] == L.DEFAULT_REPO_WIN
+    assert cfg["repo_wsl"] == L.win_to_wsl_path(L.DEFAULT_REPO_WIN)
+    assert cfg["wsl_distro"] == L.DEFAULT_CONFIG["wsl_distro"]
+    for key in ("repo_win", "recordings_dir", "log_dir", "demo_video"):
+        assert "wt_cursor_proto" not in cfg[key] and "C:/adas_demo" not in cfg[key]
     assert cfg["health_url"] == "http://127.0.0.1:8765/api/health"
     assert cfg["dashboard_url"] == "http://127.0.0.1:8765/"
     assert cfg["health_timeout_s"] == 180
@@ -53,8 +57,14 @@ def test_load_config_merges_overrides(tmp_path, L):
     assert cfg["repo_wsl"] == "/mnt/e/custom_repo"
     assert cfg["repo_win"] == "E:/custom_repo"  # derived when omitted
     assert cfg["demo_port"] == 5609
-    assert cfg["wsl_distro"] == "Ubuntu-E"  # default kept
+    assert cfg["wsl_distro"] == L.DEFAULT_CONFIG["wsl_distro"]  # default kept
     assert cfg["demo_video"] == "C:/clips/x.mp4"
+
+
+def test_win_to_wsl_path(L):
+    assert L.win_to_wsl_path("E:/wt_cursor_proto") == "/mnt/e/wt_cursor_proto"
+    assert L.win_to_wsl_path(r"C:\adas_demo") == "/mnt/c/adas_demo"
+    assert L.win_to_wsl_path("/mnt/e/x") == "/mnt/e/x"
 
 
 def test_wsl_to_win_path(L):

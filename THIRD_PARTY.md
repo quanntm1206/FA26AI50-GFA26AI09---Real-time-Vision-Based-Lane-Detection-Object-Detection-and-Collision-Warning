@@ -33,7 +33,15 @@ The scenario clips in `apps/android/app/src/proto/assets/scenarios/` were blurre
 
 ## Data
 
-See [`datasets/README.md`](datasets/README.md). OpenStreetMap data is © OpenStreetMap contributors, under the
+See [`datasets/README.md`](datasets/README.md) for every dataset, its publisher and its terms. The two the README names
+for non-commercial use:
+
+| Dataset | Terms | Use here |
+|---|---|---|
+| BDD100K (https://www.bdd100k.com/) | images and labels under the BDD100K licence accepted at download (https://bdd-data.berkeley.edu/); the toolkit code (https://github.com/bdd100k/bdd100k) is BSD-3-Clause | detector training and evaluation, non-commercial academic research |
+| CULane (https://xingangpan.github.io/projects/CULane.html) | free for academic and non-commercial use, per the dataset page (checked 2026-12-10) | lane-detector training and evaluation, non-commercial academic research |
+
+Neither dataset is stored in git. OpenStreetMap data is © OpenStreetMap contributors, under the
 Open Database Licence.
 
 ### OpenStreetMap road table in the app

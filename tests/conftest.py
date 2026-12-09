@@ -14,7 +14,8 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-E_LANE = "E:/FA26AI71_Quan/artifacts/lane"
+# Lane artifact tree; follows QUAN_LANE_ARTIFACTS like src/adas_baselines/lane/rv2/paths.py (parent of intrusion_next)
+E_LANE = str(Path(os.environ.get("QUAN_LANE_ARTIFACTS", str(ROOT / "artifacts" / "lane" / "intrusion_next"))).parent)
 EXT = "external/lane"  # third-party lane repos cloned by setup scripts; .gitignore excludes external/
 # rv2 modules read their protocols under QUAN_LANE_ARTIFACTS (src/adas_baselines/lane/rv2/paths.py); follow it here
 R4_PROTOCOL = os.environ.get("QUAN_LANE_ARTIFACTS", f"{E_LANE}/intrusion_next") + "/di_round4_20261002/round4_protocol_v1.json"
