@@ -84,5 +84,55 @@
   "why": "VII limitations: the GPS track is public",
   "old": "Phone runs record model hashes but not the app commit.",
   "new": "The GPS track of the test drive is in the public repository. Phone runs record model hashes but not the app commit."
+ },
+ {
+  "op": "replace",
+  "why": "Table 4.x note source: 'registered' overstated (review M2, same wording as VI.1.2.1)",
+  "old": "Source: registered protocol.",
+  "new": "Source: the protocol file in the repository (Appendix A)."
+ },
+ {
+  "op": "replace",
+  "why": "II tracking: 'registered' overstated (review M2)",
+  "old": "Following the registered protocol (Sections IV.3.5 and IV.4)",
+  "new": "Following the protocol (Sections IV.3.5 and IV.4)"
+ },
+ {
+  "op": "replace",
+  "why": "IV warning stages: 'registered' overstated (review M2)",
+  "old": "one change at a time under a registered protocol;",
+  "new": "one change at a time under the protocol file in the repository;"
+ },
+ {
+  "op": "replace",
+  "why": "VII future work: 'registered' overstated (review M2)",
+  "old": "under its own registered protocol.",
+  "new": "under its own protocol, written before the runs."
+ },
+ {
+  "op": "replace",
+  "why": "Appendix E: final_RP was merged into main in merge commit b88d3931 (pushed 2026-12-09)",
+  "old": "All code is on the main branch (merged from branch final_RP).",
+  "new": "All code is on the main branch; branch final_RP was merged into it in merge commit b88d3931."
+ },
+ {
+  "op": "replace",
+  "why": "IV.7 ethics: the 10 demo clips in the app are A73 video in the public repo, blurred with EgoBlur Gen2 (branch claude/bold-mirzakhani-a6d8af)",
+  "old": "The report shows no raw video and no frames except the blurred frames in Figures 1.3 and 5.3.",
+  "new": "The report shows no raw video and no frames except the blurred frames in Figures 1.3 and 5.3. Ten short clips of the drive are released as demo scenarios in the app and the public repository; their faces and licence plates were blurred with EgoBlur Gen2 and checked by eye, with the same limit. Earlier, unblurred versions of these clips remain in the history of the repository."
+ },
+ {
+  "op": "replace",
+  "why": "VII limitations: raw video row, demo clips are released blurred",
+  "old": "Raw video not published; private group Drive until grading (Section IV.7).",
+  "new": "Raw video not published, except ten blurred demo clips in the app; private group Drive until grading (Section IV.7)."
+ },
+ {
+  "op": "rename_nth",
+  "why": "Table E.1 raw video status: demo clips released blurred",
+  "after": "Raw A73 videos and frames",
+  "para": "withheld",
+  "n": 1,
+  "new": "withheld, except the ten blurred demo clips in the app"
  }
 ]
