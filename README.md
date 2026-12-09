@@ -380,14 +380,15 @@ available under the Open Database Licence (ODbL) 1.0; see [`THIRD_PARTY.md`](THI
 
 ## License
 
-No license is granted. Copyright © 2026 the team members listed above; all rights reserved. The code is shared for the
-capstone assessment only. Third-party code, models and data keep their own licences (see below).
+The team's own code is licensed under the GNU Affero General Public License v3.0 ([`LICENSE`](LICENSE)),
+Copyright © 2026 the team members listed above. This licence covers only the team's code. Model weights, datasets and
+third-party code keep their own licences (see below); BDD100K and CULane may be used for non-commercial research only.
 
 The comparison scripts in `scripts/ext75/` re-implement the warning logic of the open-source systems for evaluation
 only; they import none of their code. Each file names the upstream commit and the source lines it follows (for
 example `scripts/ext75/vca_tiera.py` for Vehicle-CV-ADAS, GPL-3.0). We have no legal opinion on whether such a
 re-implementation is a derivative work; where an upstream licence applies to these files, that licence governs them,
-not the reservation above.
+not the AGPL-3.0 grant above.
 
 ## Weights, datasets and third-party code
 
@@ -410,5 +411,12 @@ by eye after blurring (one frame every 2 s, full-resolution crops of nearby vehi
 This repository is **public**, at the committee's request. It contains the GPS track of the test drives: the parity-test fixture
 `apps/android/app/src/testProto/resources/s12parity/s12_gps.csv.gz` and the 10 scenario tracks
 `apps/android/app/src/proto/assets/scenarios/scenario_NN_gps.csv` (position, speed and heading once per second), so the
-route and the time of each drive can be seen. Earlier commits and the release `adas-thesis-v0.5.2-20261207` contain the
-scenario clips before blurring.
+route and the time of each drive can be seen.
+
+On 9 December 2026 the scenario clips from before blurring were removed from the whole git history: each old clip was
+replaced by its blurred version (`git filter-repo`), and the branches and tags that held them were force-pushed. The
+release `adas-thesis-v0.5.2-20261207` now carries app 0.5.2b, which differs from 0.5.2 only in the blurred clips and
+their sizes and checksums in `scenarios.json`. Copies made before that date may still hold the old clips.
+
+EgoBlur runs on our own PC. Blurred frames of the A73 drive were sent to two cloud AI services during development:
+Anthropic Claude and OpenAI ChatGPT/Codex.
