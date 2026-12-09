@@ -392,8 +392,9 @@ their licences in [`THIRD_PARTY.md`](THIRD_PARTY.md).
 
 ## Data protection
 
-Raw road video and GPS/IMU logs are not released with the thesis.
+The full raw road video and the GPS/IMU logs of the drive are not released with the thesis.
 
-This repository is **private**. One parity-test fixture,
-`apps/android/app/src/testProto/resources/s12parity/s12_gps.csv.gz`, holds the GPS track of the test drive. Do not make
-the repository or an export of it public with that file or its history.
+This repository is public. It holds ten short demo clips of the A73 drive with their GPS files
+(`apps/android/app/src/proto/assets/scenarios/`) and one parity-test fixture,
+`apps/android/app/src/testProto/resources/s12parity/s12_gps.csv.gz`, with the GPS track of the test drive. The demo
+clips are not blurred, so number plates can be read in some of them.
