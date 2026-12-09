@@ -119,7 +119,7 @@
   "op": "replace",
   "why": "IV.7 ethics: the 10 demo clips in the app are A73 video in the public repo, blurred with EgoBlur Gen2 (branch claude/bold-mirzakhani-a6d8af)",
   "old": "The report shows no raw video and no frames except the blurred frames in Figures 1.3 and 5.3.",
-  "new": "The report shows no raw video and no frames except the blurred frames in Figures 1.3 and 5.3. Ten short clips of the drive are released as demo scenarios in the app and the public repository; their faces and licence plates were blurred with EgoBlur Gen2 and checked by eye, with the same limit. Earlier, unblurred versions of these clips remain in the history of the repository."
+  "new": "The report shows no raw video and no frames except the blurred frames in Figures 1.3 and 5.3; ten demo clips in the app are blurred the same way, and older unblurred copies remain in the repository history."
  },
  {
   "op": "replace",
