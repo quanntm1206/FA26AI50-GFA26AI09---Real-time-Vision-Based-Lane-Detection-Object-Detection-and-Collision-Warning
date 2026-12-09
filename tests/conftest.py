@@ -33,6 +33,10 @@ NEEDS_DATA: dict[str, str] = {
     "tests/lane/test_lstr_transformer.py::test_lstr_screening_config_uses_train_val_without_test_leakage": f"{EXT}/lstr",
     "tests/lane/test_lstr_transformer.py::test_prepare_run_writes_reproducible_config_and_manifest": f"{EXT}/lstr",
     "tests/lane/test_lstr_transformer.py::test_train_run_keeps_relative_run_root_stable_after_official_repo_chdir": f"{EXT}/lstr",
+    "tests/lane/test_lstr_transformer.py::test_official_lstr_misc_imports_with_modern_torchvision": f"{EXT}/lstr",
+    # these call src/adas_baselines/lane/rv2/marking_a_r4.py, which reads its round-4 protocol at import
+    "tests/lane/rv3/test_h3_modules.py::test_augment_rain_night_respects_mask_and_shape": f"{E_LANE}/intrusion_next/di_round4_20261002/round4_protocol_v1.json",
+    "tests/lane/rv3/test_h3_modules.py::test_win_path_converts_wsl_mounts": f"{E_LANE}/intrusion_next/di_round4_20261002/round4_protocol_v1.json",
     "tests/test_lane_evidence_figures.py::test_generate_lane_evidence_figures_from_existing_evidence": "artifacts/quan/lane_legal",
     "tests/test_lane_handoff_evidence.py::test_claim_index_covers_six_baselines_and_valid_reference_keys": f"{E_LANE}/comparison",
     # figure_manifest.json also hashes artifacts/quan/lane_legal/* and an E:\ file, which are not in git.
@@ -44,6 +48,10 @@ NEEDS_DATA_AT_IMPORT: dict[str, str] = {
     "tests/lane/rv2/test_marking_v5.py": f"{E_LANE}/intrusion_next",
     "tests/lane/rv2/test_marking_v6.py": f"{E_LANE}/intrusion_next",
     "tests/lane/test_lane_object_range_fixtures.py": ".artifacts/handoffs/lane-object-range-integration-fixtures",
+    # these import src/adas_baselines/lane/rv2/marking_a_r4.py, which reads its round-4 protocol at import
+    "tests/app/test_live_loopback.py": f"{E_LANE}/intrusion_next/di_round4_20261002/round4_protocol_v1.json",
+    "tests/lane/test_bdd_lane_labels.py": f"{E_LANE}/intrusion_next/di_round4_20261002/round4_protocol_v1.json",
+    "tests/validation/test_marking_ref.py": f"{E_LANE}/intrusion_next/di_round4_20261002/round4_protocol_v1.json",
 }
 
 NEEDS_TORCH: set[str] = {

@@ -327,7 +327,7 @@ split is in [`docs/assignments/`](docs/assignments/).
 | `scripts/phone/`, `scripts/carla/`, `scripts/ext75/`, `scripts/lane/` | Replay, scoring, simulation and comparison code |
 | `object_rv2/` | Detector training, export and TTC metrics |
 | `src/adas_baselines/`, `configs/`, `notebooks/` | Baseline package, frozen configs and notebooks |
-| `Phân chia/` | Who did what, with the git evidence: [`CONTRIBUTORS.md`](CONTRIBUTORS.md). Per-member work areas and the shared integration contract and gates |
+| `Phân chia/` | Per-member work areas and the shared integration contract and gates; who did what, with the git evidence, is in [`CONTRIBUTORS.md`](CONTRIBUTORS.md) |
 | `tests/` | Python tests |
 | `docs/reports/app/app_fps_protocol_v1.json` | Registered protocol and amendments of the app study |
 | `docs/reports/final_RP_data/` | Labels, score files and run logs behind the thesis numbers (`MANIFEST.json` has sha256) |
@@ -383,6 +383,12 @@ available under the Open Database Licence (ODbL) 1.0; see [`THIRD_PARTY.md`](THI
 No license is granted. Copyright © 2026 the team members listed above; all rights reserved. The code is shared for the
 capstone assessment only. Third-party code, models and data keep their own licences (see below).
 
+The comparison scripts in `scripts/ext75/` re-implement the warning logic of the open-source systems for evaluation
+only; they import none of their code. Each file names the upstream commit and the source lines it follows (for
+example `scripts/ext75/vca_tiera.py` for Vehicle-CV-ADAS, GPL-3.0). We have no legal opinion on whether such a
+re-implementation is a derivative work; where an upstream licence applies to these files, that licence governs them,
+not the reservation above.
+
 ## Weights, datasets and third-party code
 
 Neither weights nor datasets are stored in git. See [`weights/README.md`](weights/README.md) and
@@ -392,7 +398,8 @@ their licences in [`THIRD_PARTY.md`](THIRD_PARTY.md).
 
 ## Data protection
 
-Raw road video and GPS/IMU logs are not released with the thesis.
+The repository and its data are public because the thesis committee asked for it. The full raw road video and the
+IMU logs are not released; the GPS tracks listed below are public.
 
 The 10 built-in scenario clips shipped in the APK (`apps/android/app/src/proto/assets/scenarios/`) have faces and licence
 plates blurred with Meta EgoBlur Gen2 (`scripts/ext75/blur_clip.py`, score threshold 0.05, boxes enlarged by 30 %), plus
@@ -400,7 +407,7 @@ hand-placed boxes for registration numbers painted on truck, bus and van bodies,
 by eye after blurring (one frame every 2 s, full-resolution crops of nearby vehicles); the per-clip blur logs are in
 `scripts/demo/blur/`. Frame count, frame size, frame rate and duration are unchanged.
 
-This repository is **public**. It contains the GPS track of the test drives: the parity-test fixture
+This repository is **public**, at the committee's request. It contains the GPS track of the test drives: the parity-test fixture
 `apps/android/app/src/testProto/resources/s12parity/s12_gps.csv.gz` and the 10 scenario tracks
 `apps/android/app/src/proto/assets/scenarios/scenario_NN_gps.csv` (position, speed and heading once per second), so the
 route and the time of each drive can be seen. Earlier commits and the release `adas-thesis-v0.5.2-20261207` contain the

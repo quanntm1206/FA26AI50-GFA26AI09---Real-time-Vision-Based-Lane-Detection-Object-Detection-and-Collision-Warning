@@ -10,7 +10,7 @@ This repository does not grant rights over third-party material.
 | openpilot (https://github.com/commaai/openpilot), tag v0.11.2 | MIT | run for comparison, code not copied into git |
 | flowpilot (https://github.com/flowdriveai/flowpilot) | GPL-3.0 | driving model run for comparison (tier B, our warning rule); code not copied into git |
 | open-adas (https://github.com/vietanhdev/open-adas) | MIT | warning rule reimplemented in the replay setup |
-| Vehicle-CV-ADAS / Lyne-ADAS / self-driving-ish | GPL-3.0 / MIT / Apache-2.0 | run or ported for comparison; commits in thesis Appendix E and Table C.5.1 |
+| Vehicle-CV-ADAS / Lyne-ADAS / self-driving-ish | GPL-3.0 / MIT / Apache-2.0 | run or ported for comparison; commits in thesis Table C.5.1 (Appendix C) |
 
 Ported rules are under `scripts/ext75/` and `scripts/ext_fcw/`. Third-party clones and their weights are not in git.
 
