@@ -3,7 +3,7 @@
 This file lists what the project builds on. Each item keeps its own licence; read the upstream licence before reuse.
 This repository does not grant rights over third-party material.
 
-## Open-source driver-assistance systems used as comparators (thesis Section 4.5)
+## Open-source driver-assistance systems used as comparators (thesis Section VI.1.4 and Table 3.2; references [59]–[61] for the three GitHub-only systems)
 
 | Project | Licence as recorded in the thesis | Use here |
 |---|---|---|
