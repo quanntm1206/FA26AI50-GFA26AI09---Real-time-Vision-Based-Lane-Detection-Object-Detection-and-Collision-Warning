@@ -8,6 +8,7 @@ fails: only because it reads something that is not in the repository. Real failu
 from __future__ import annotations
 
 import importlib.util
+import os
 from pathlib import Path
 
 import pytest
@@ -15,6 +16,8 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 E_LANE = "E:/FA26AI71_Quan/artifacts/lane"
 EXT = "external/lane"  # third-party lane repos cloned by setup scripts; .gitignore excludes external/
+# rv2 modules read their protocols under QUAN_LANE_ARTIFACTS (src/adas_baselines/lane/rv2/paths.py); follow it here
+R4_PROTOCOL = os.environ.get("QUAN_LANE_ARTIFACTS", f"{E_LANE}/intrusion_next") + "/di_round4_20261002/round4_protocol_v1.json"
 
 # node id (or file) -> path it needs. Relative paths are from the repository root.
 NEEDS_DATA: dict[str, str] = {
@@ -35,8 +38,8 @@ NEEDS_DATA: dict[str, str] = {
     "tests/lane/test_lstr_transformer.py::test_train_run_keeps_relative_run_root_stable_after_official_repo_chdir": f"{EXT}/lstr",
     "tests/lane/test_lstr_transformer.py::test_official_lstr_misc_imports_with_modern_torchvision": f"{EXT}/lstr",
     # these call src/adas_baselines/lane/rv2/marking_a_r4.py, which reads its round-4 protocol at import
-    "tests/lane/rv3/test_h3_modules.py::test_augment_rain_night_respects_mask_and_shape": f"{E_LANE}/intrusion_next/di_round4_20261002/round4_protocol_v1.json",
-    "tests/lane/rv3/test_h3_modules.py::test_win_path_converts_wsl_mounts": f"{E_LANE}/intrusion_next/di_round4_20261002/round4_protocol_v1.json",
+    "tests/lane/rv3/test_h3_modules.py::test_augment_rain_night_respects_mask_and_shape": R4_PROTOCOL,
+    "tests/lane/rv3/test_h3_modules.py::test_win_path_converts_wsl_mounts": R4_PROTOCOL,
     "tests/test_lane_evidence_figures.py::test_generate_lane_evidence_figures_from_existing_evidence": "artifacts/quan/lane_legal",
     "tests/test_lane_handoff_evidence.py::test_claim_index_covers_six_baselines_and_valid_reference_keys": f"{E_LANE}/comparison",
     # figure_manifest.json also hashes artifacts/quan/lane_legal/* and an E:\ file, which are not in git.
@@ -49,9 +52,9 @@ NEEDS_DATA_AT_IMPORT: dict[str, str] = {
     "tests/lane/rv2/test_marking_v6.py": f"{E_LANE}/intrusion_next",
     "tests/lane/test_lane_object_range_fixtures.py": ".artifacts/handoffs/lane-object-range-integration-fixtures",
     # these import src/adas_baselines/lane/rv2/marking_a_r4.py, which reads its round-4 protocol at import
-    "tests/app/test_live_loopback.py": f"{E_LANE}/intrusion_next/di_round4_20261002/round4_protocol_v1.json",
-    "tests/lane/test_bdd_lane_labels.py": f"{E_LANE}/intrusion_next/di_round4_20261002/round4_protocol_v1.json",
-    "tests/validation/test_marking_ref.py": f"{E_LANE}/intrusion_next/di_round4_20261002/round4_protocol_v1.json",
+    "tests/app/test_live_loopback.py": R4_PROTOCOL,
+    "tests/lane/test_bdd_lane_labels.py": R4_PROTOCOL,
+    "tests/validation/test_marking_ref.py": R4_PROTOCOL,
 }
 
 NEEDS_TORCH: set[str] = {
@@ -97,7 +100,7 @@ def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item
         nodeid = item.nodeid.replace("\\", "/")
         file = nodeid.split("::", 1)[0]
         base = nodeid.split("[", 1)[0]
-        need = NEEDS_DATA.get(base) or NEEDS_DATA.get(file)
+        need = NEEDS_DATA.get(base) or NEEDS_DATA.get(file) or NEEDS_DATA_AT_IMPORT.get(file)
         if need is not None:
             item.add_marker(pytest.mark.needs_data)
             if not _exists(need):
