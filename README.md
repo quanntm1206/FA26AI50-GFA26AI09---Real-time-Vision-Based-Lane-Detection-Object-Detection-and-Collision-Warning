@@ -394,6 +394,14 @@ their licences in [`THIRD_PARTY.md`](THIRD_PARTY.md).
 
 Raw road video and GPS/IMU logs are not released with the thesis.
 
-This repository is **private**. One parity-test fixture,
-`apps/android/app/src/testProto/resources/s12parity/s12_gps.csv.gz`, holds the GPS track of the test drive. Do not make
-the repository or an export of it public with that file or its history.
+The 10 built-in scenario clips shipped in the APK (`apps/android/app/src/proto/assets/scenarios/`) have faces and licence
+plates blurred with Meta EgoBlur Gen2 (`scripts/ext75/blur_clip.py`, score threshold 0.05, boxes enlarged by 30 %), plus
+hand-placed boxes for registration numbers painted on truck, bus and van bodies, which the plate model misses. Every clip was checked
+by eye after blurring (one frame every 2 s, full-resolution crops of nearby vehicles); the per-clip blur logs are in
+`scripts/demo/blur/`. Frame count, frame size, frame rate and duration are unchanged.
+
+This repository is **public**. It contains the GPS track of the test drives: the parity-test fixture
+`apps/android/app/src/testProto/resources/s12parity/s12_gps.csv.gz` and the 10 scenario tracks
+`apps/android/app/src/proto/assets/scenarios/scenario_NN_gps.csv` (position, speed and heading once per second), so the
+route and the time of each drive can be seen. Earlier commits and the release `adas-thesis-v0.5.2-20261207` contain the
+scenario clips before blurring.

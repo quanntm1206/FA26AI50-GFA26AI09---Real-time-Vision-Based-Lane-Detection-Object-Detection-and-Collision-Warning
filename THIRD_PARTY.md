@@ -19,6 +19,18 @@ Ported rules are under `scripts/ext75/` and `scripts/ext_fcw/`. Third-party clon
 Ultralytics (YOLOv8, YOLOv10, YOLO11), CLRNet, UFLD / UFLDv2, LaneATT, RESA, ByteTrack, BoT-SORT, Meta EgoBlur Gen2 (Apache-2.0, face and plate blurring), ONNX Runtime (including the
 QNN execution provider), LiteRT. See the thesis references for papers and the upstream repositories for licences.
 
+### Meta EgoBlur Gen2 (face and licence-plate blurring)
+
+The scenario clips in `apps/android/app/src/proto/assets/scenarios/` were blurred with EgoBlur Gen2
+(`scripts/ext75/blur_clip.py`). Neither the code nor the weights are in git or in the APK.
+
+- Code: https://github.com/facebookresearch/EgoBlur (Gen2 under `gen2/`), Apache-2.0,
+  https://github.com/facebookresearch/EgoBlur/blob/main/LICENSE
+- Models `ego_blur_face_gen2.jit` and `ego_blur_lp_gen2.jit`: Apache-2.0 per the model licence agreement on the download
+  page, https://www.projectaria.com/tools/egoblur and https://www.projectaria.com/tools/egoblur/license/ (checked
+  2026-12-09).
+- Paper: arXiv:2308.13093 (the download page asks research users to cite it).
+
 ## Data
 
 See [`datasets/README.md`](datasets/README.md). OpenStreetMap data is © OpenStreetMap contributors, under the

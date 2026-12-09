@@ -10,6 +10,8 @@ For each row of selection.csv (id, title, description, segment, start_s, end_s, 
   - cut logs/<segment>/gps.csv to the same window, shift video_ms by -start_ms (rows from -1000 ms to end + 1000 ms),
     keep the original columns (GpsCsvSpeed needs video_ms and speed_mps; lat, lon, bearing_deg feed the S12 map gate),
   - write scenarios.json with title, description, file names, duration, source window and sha256 of both files.
+The clips this writes are not blurred. The shipped clips were then blurred with scripts/ext75/blur_clip.py (logs and
+hand-placed boxes in scripts/demo/blur/) and scenarios.json's clip_sha256 / clip_bytes updated; redo both after a rebuild.
 """
 from __future__ import annotations
 
