@@ -24,6 +24,8 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+# Print run paths as UTF-8 so folders with Vietnamese names survive redirected output
+[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
 $repoRoot = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 $defaultConfig = Join-Path $repoRoot 'configs/depth/fly_looming_v2.yaml'
 $workerPath = Join-Path $PSScriptRoot 'run_fly_looming_v2_worker.ps1'

@@ -30,6 +30,9 @@ from adas_baselines.app.protocol import MessageReader, ProtocolError
 from adas_baselines.app.speed_source import LiveSpeed
 from adas_baselines.lane.intrusion import CameraProfile
 
+# Session recordings; the team PC passes --record-dir (scripts/app/run_live_khang.sh). Override with ADAS_DEMO_HOME.
+DEFAULT_RECORD_DIR = str(Path(os.environ.get("ADAS_DEMO_HOME") or (Path.home() / "adas_demo")) / "sessions")
+
 DASHBOARD_DIR = Path(__file__).resolve().parent / "dashboard"
 NOTE = "Research prototype - not a safety system"
 
@@ -161,7 +164,7 @@ class LiveApp:
         backend: str = "fake",
         tcp_port: int = 5600,
         http_port: int = 8765,
-        record_dir: str | Path = "C:/adas_demo/sessions",
+        record_dir: str | Path = DEFAULT_RECORD_DIR,
         khang_args: list[str] | None = None,
         host: str = "0.0.0.0",
         fake_sleep_s: float = 0.02,
@@ -907,7 +910,7 @@ def build_argparser() -> argparse.ArgumentParser:
     ap.add_argument("--backend", choices=("fake", "khang"), default="fake")
     ap.add_argument("--tcp-port", type=int, default=5600)
     ap.add_argument("--http-port", type=int, default=8765)
-    ap.add_argument("--record-dir", type=Path, default=Path("C:/adas_demo/sessions"))
+    ap.add_argument("--record-dir", type=Path, default=Path(DEFAULT_RECORD_DIR))
     ap.add_argument("--khang-args", type=str, default="", help="extra argv for KhangBackend")
     ap.add_argument("--host", default="0.0.0.0")
     ap.add_argument("--lead-mode", choices=("hybrid", "hybrid_img"), default="hybrid_img")

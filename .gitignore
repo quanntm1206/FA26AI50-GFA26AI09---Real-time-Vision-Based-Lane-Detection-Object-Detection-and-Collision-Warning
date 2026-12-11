@@ -37,6 +37,7 @@ build/
 archive/android_early_shell/.gradle/
 archive/android_early_shell/**/build/
 archive/android_early_shell/local.properties
+apps/android/local.properties
 archive/android_early_shell/app/src/main/assets/models/*.onnx
 archive/android_early_shell/app/src/main/assets/models/models_manifest.json
 

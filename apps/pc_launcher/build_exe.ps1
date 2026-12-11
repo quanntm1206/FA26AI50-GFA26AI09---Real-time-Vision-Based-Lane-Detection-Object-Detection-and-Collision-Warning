@@ -1,10 +1,11 @@
-# Build one-file ADAS_Prototype.exe into C:/adas_demo/app/
-# Run from repo root:  powershell -ExecutionPolicy Bypass -File apps/pc_launcher/build_exe.ps1
+# Build one-file ADAS_Prototype.exe into -Dist (default <repo>/build/pc_launcher; the team used C:/adas_demo/app).
+# Run from repo root:  powershell -ExecutionPolicy Bypass -File apps/pc_launcher/build_exe.ps1 [-Dist <folder>]
+param([string]$Dist = "")
 $ErrorActionPreference = "Stop"
 $RepoRoot = Resolve-Path (Join-Path $PSScriptRoot "..\..")
 Set-Location $RepoRoot
 
-$dist = "C:/adas_demo/app"
+$dist = if ($Dist) { $Dist } else { Join-Path $RepoRoot "build/pc_launcher" }
 New-Item -ItemType Directory -Force -Path $dist | Out-Null
 
 $hasPyInstaller = $false

@@ -1,0 +1,7 @@
+FA26AI50 (GFA26AI09) - Real-time vision-based lane detection, object detection and collision warning
+
+Copyright (C) 2026 Nguyen Tran Minh Quan, Do Khang, Nguyen Minh Triet
+
+The team's own code in this repository is licensed under the GNU Affero General Public License,
+version 3 (see LICENSE). Model weights, datasets and third-party code keep their own licences;
+see THIRD_PARTY.md and datasets/README.md.
