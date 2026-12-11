@@ -17,26 +17,39 @@ from pathlib import Path
 from typing import Any
 
 APP_TITLE = "ADAS Prototype (research, not a safety system)"
-DEFAULT_REPO_WSL = "/mnt/e/wt_cursor_proto"
+
+
+def win_to_wsl_path(path_win: str) -> str:
+    """Map <DRIVE>:/... to /mnt/<drive>/... ; otherwise return as-is."""
+    p = path_win.replace("\\", "/").rstrip("/")
+    if len(p) >= 2 and p[1] == ":" and p[0].isalpha():
+        return f"/mnt/{p[0].lower()}{p[2:]}"
+    return path_win
+
+
+# Machine-specific values belong in launcher_config.json (next to the exe or this script).
+# Without one, the repo is this checkout and demo data live under ADAS_DEMO_HOME (default ~/adas_demo).
+DEFAULT_REPO_WIN = os.environ.get("ADAS_REPO_WIN") or Path(__file__).resolve().parents[2].as_posix()
+DEFAULT_REPO_WSL = win_to_wsl_path(DEFAULT_REPO_WIN)
+DEMO_HOME = Path(os.environ.get("ADAS_DEMO_HOME") or (Path.home() / "adas_demo")).as_posix()
+_SDK = os.environ.get("ANDROID_HOME") or os.environ.get("ANDROID_SDK_ROOT")
 DEFAULT_CONFIG: dict[str, Any] = {
     "repo_wsl": DEFAULT_REPO_WSL,
-    "repo_win": "E:/wt_cursor_proto",
-    "wsl_distro": "Ubuntu-E",
+    "repo_win": DEFAULT_REPO_WIN,
+    "wsl_distro": os.environ.get("ADAS_WSL_DISTRO", "Ubuntu"),
     "health_url": "http://127.0.0.1:8765/api/health",
     "dashboard_url": "http://127.0.0.1:8765/",
     "health_timeout_s": 180,
     "stop_timeout_s": 30,
-    "recordings_dir": "C:/adas_demo/sessions",
-    "log_dir": "C:/adas_demo/logs",
-    "demo_video": "C:/adas_demo/clips/a73_084053_t210_180s.mp4",
-    "demo_session_dir": "C:/adas_demo/clips/a73_084053_t210",
+    "recordings_dir": f"{DEMO_HOME}/sessions",
+    "log_dir": f"{DEMO_HOME}/logs",
+    "demo_video": f"{DEMO_HOME}/clips/a73_084053_t210_180s.mp4",
+    "demo_session_dir": f"{DEMO_HOME}/clips/a73_084053_t210",
     "demo_host": "127.0.0.1",
     "demo_port": 5600,
     "demo_fps": 15,
     "demo_duration_s": 60,
-    "adb_candidates": [
-        "E:/Android/Sdk/platform-tools/adb.exe",
-    ],
+    "adb_candidates": [f"{_SDK}/platform-tools/adb.exe"] if _SDK else [],
 }
 
 
@@ -82,13 +95,13 @@ def load_config(path: Path | None = None) -> dict[str, Any]:
 def build_start_cmd(cfg: dict[str, Any]) -> list[str]:
     repo = str(cfg.get("repo_wsl") or DEFAULT_REPO_WSL).rstrip("/")
     script = f"{repo}/scripts/app/run_live_khang.sh"
-    distro = str(cfg.get("wsl_distro") or "Ubuntu-E")
+    distro = str(cfg.get("wsl_distro") or DEFAULT_CONFIG["wsl_distro"])
     # run via bash: the script may lack the exec bit on /mnt/e (DrvFs)
     return ["wsl.exe", "-d", distro, "-e", "bash", "-lc", f"bash '{script}'"]
 
 
 def build_stop_cmd(cfg: dict[str, Any]) -> list[str]:
-    distro = str(cfg.get("wsl_distro") or "Ubuntu-E")
+    distro = str(cfg.get("wsl_distro") or DEFAULT_CONFIG["wsl_distro"])
     return [
         "wsl.exe",
         "-d",
@@ -181,7 +194,7 @@ def phone_instructions(cfg: dict[str, Any], ipv4: list[str] | None = None) -> st
     return (
         "Phone connection\n"
         "USB: adb reverse tcp:5600 tcp:5600 "
-        "(button runs it if adb found at E:/Android/Sdk/platform-tools/adb.exe or on PATH)\n"
+        "(button runs it if adb found under ANDROID_HOME, in launcher_config.json or on PATH)\n"
         f"Wi-Fi: {ip_list}\n"
         "PC->phone mode: adb forward tcp:5601 tcp:5601"
     )
@@ -388,7 +401,7 @@ class LauncherApp:
         if not adb:
             self.messagebox.showwarning(
                 APP_TITLE,
-                "adb not found at E:/Android/Sdk/platform-tools/adb.exe or on PATH",
+                "adb not found under ANDROID_HOME, in launcher_config.json or on PATH",
             )
             self._set_status("adb not found")
             return

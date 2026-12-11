@@ -24,13 +24,13 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from .paths import art  # noqa: E402  (rv2 vendoring)
+from .paths import art, artifacts_root  # noqa: E402  (rv2 vendoring)
 HERE = art("ch_near_wheel_pipeline_20261002")  # rv2 vendoring: original artifact location
 REPO = Path(__file__).resolve().parents[4]  # rv2 vendoring: this checkout (was a hard-coded main-repo path)
 sys.path.insert(0, str(REPO / "src"))
 from adas_baselines.lane.intrusion import CameraProfile, VehicleProfile, estimate_ground_intrusion, project_image_points_to_ground  # noqa: E402
 
-ONNX = Path(r"E:/FA26AI71_Quan/artifacts/lane/export/validation_review1/ufld_bestval_20260928_r4/ufld-r18.onnx")
+ONNX = artifacts_root().parent / "export" / "validation_review1" / "ufld_bestval_20260928_r4" / "ufld-r18.onnx"  # same tree as QUAN_LANE_ARTIFACTS
 PROTOCOL = json.loads((HERE / "protocol_ch_v4.json").read_text(encoding="utf-8"))
 OC = PROTOCOL["capture"]["onboard_camera"]
 SLOT = PROTOCOL["predictor"]["ego_boundary_slot"]

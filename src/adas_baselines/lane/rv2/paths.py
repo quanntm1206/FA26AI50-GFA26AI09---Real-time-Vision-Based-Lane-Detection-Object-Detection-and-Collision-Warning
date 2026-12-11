@@ -4,7 +4,9 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-DEFAULT_ARTIFACTS = "E:/FA26AI71_Quan/artifacts/lane/intrusion_next"
+# Set QUAN_LANE_ARTIFACTS to the artifact tree (on the team PC: E:/FA26AI71_Quan/artifacts/lane/intrusion_next).
+# Without it, the same layout is looked up inside this checkout.
+DEFAULT_ARTIFACTS = str(Path(__file__).resolve().parents[4] / "artifacts" / "lane" / "intrusion_next")
 
 
 def artifacts_root() -> Path:

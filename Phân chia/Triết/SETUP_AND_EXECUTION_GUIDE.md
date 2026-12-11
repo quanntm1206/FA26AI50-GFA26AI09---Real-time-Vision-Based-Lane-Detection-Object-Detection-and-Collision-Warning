@@ -6,6 +6,10 @@
 >
 > **Source repository (private):** `https://github.com/quanntm1206/FA26AI71-vision-adas`
 >
+> **Superseded (2026-12-10):** this guide predates the final repository. The code now lives in the public repository
+> https://github.com/quanntm1206/FA26AI50-GFA26AI09---Real-time-Vision-Based-Lane-Detection-Object-Detection-and-Collision-Warning;
+> the old URL above is kept only as a record.
+>
 > **Ngày kiểm tra các liên kết setup:** 2026-09-21. Không suy diễn phiên bản "mới nhất" từ tài liệu này; tại thời điểm chạy phải mở lại các URL chính thức ở [Nguồn đã kiểm chứng](#nguồn-đã-kiểm-chứng) nếu installer hoặc CLI thay đổi.
 
 ---

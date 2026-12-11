@@ -11,11 +11,12 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 
 import carla
 
-XODR = Path(r"E:/FA26AI71_Quan/tools/carla/0.9.16/CarlaUE4/Content/Carla/Maps/OpenDrive")
+XODR = Path(os.environ.get("CARLA_ROOT", "carla/0.9.16")) / "CarlaUE4" / "Content" / "Carla" / "Maps" / "OpenDrive"  # set CARLA_ROOT to the CARLA 0.9.16 install
 MAP = {m: f"{m}.xodr" for m in ("Town03_Opt", "Town04_Opt", "Town05_Opt", "Town07_Opt", "Town10HD_Opt")}; MAP["Town15"] = "../Town15/OpenDrive/Town15.xodr"; MAP["Town12"] = "../Town12/OpenDrive/Town12.xodr"; MAP.update({m: f"{m}.xodr" for m in ("Town01_Opt", "Town02_Opt", "Town01", "Town02")})  # v5: Town12 + fallback maps
 TYPE = {"Solid": ("solid", "single"), "SolidSolid": ("solid", "double"), "Broken": ("broken", "single"), "BrokenBroken": ("broken", "double"),
         "BrokenSolid": ("mixed", "double"), "SolidBroken": ("mixed", "double")}  # r3: stripe-level class mixed
