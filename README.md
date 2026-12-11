@@ -301,7 +301,7 @@ warning with a developing threat; (b), (c) invalid warnings.*
 | 4 | Our gates have limited power | LOSO gate on few threats; 5 imminent of 128; one marginal A-B-B-A event | A fail does not prove a cue useless; a pass does not prove an effect |
 | 5 | The comparison is not level | OURS adapted to this drive; ports; tier B uses our rule | Read as a trade-off, never as a ranking |
 | 6 | Causes are confounded | ablation paths differ in boxes and tracks; the naive baseline drops three parts at once | We cannot say which component causes the false warnings |
-| 7 | The TTC filter rounds frame time to 0.1 s, but the detector feeds it about 6.8 times per second | simulation only, [`ttc_clock_sim.py`](scripts/phone/ttc_clock_sim.py): at 6.77 Hz and 8 m/s the median error of 1/TTC rises from 4.6 % to 7.3 %; the warning moves by about 0.02 s | TTC values are noisier than they need to be; not measured on the phone |
+| 7 | The TTC filter rounds frame time to 0.1 s, but the detector feeds it about 6.8 times per second | simulation only, [`ttc_clock_sim.py`](scripts/phone/ttc_clock_sim.py): at 6.77 Hz and 8 m/s the median error of 1/TTC rises from 4.6 % to 7.3 %; the mean true TTC at the first level-1 warning goes from 2.71 to 2.69 s | TTC values are noisier than they need to be; not measured on the phone |
 
 The real-road miss rate was not estimated. **No claim of safety is made**, nor any claim about imminent-collision
 warnings on real roads or generalisation beyond one city.
