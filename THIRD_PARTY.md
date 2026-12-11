@@ -55,3 +55,22 @@ bounding box given in the header).
   (https://opendatacommons.org/licenses/odbl/1-0/). Any rights in individual contents of the database are licensed
   under the Database Contents License (https://opendatacommons.org/licenses/dbcl/1-0/).
 - The ODbL covers this table only; it does not change the terms of the rest of the repository.
+
+## Licences of the main parts (checked 2026-12-11 on the official pages)
+
+The repository code is offered under AGPL-3.0 (see `LICENSE`), because the detector is trained and exported with
+Ultralytics code, which is under AGPL-3.0. Data sets keep their own terms; several allow research use only and
+forbid commercial use.
+
+| Part | Licence | Official page |
+|---|---|---|
+| Ultralytics (YOLOv8, YOLOv10, YOLO11 training and export) | AGPL-3.0 | https://github.com/ultralytics/ultralytics/blob/main/LICENSE |
+| CLRNet (lane teacher) | Apache-2.0 | https://github.com/Turoad/CLRNet/blob/main/LICENSE |
+| Ultra-Fast-Lane-Detection-v2 (lane student) | MIT | https://github.com/cfzd/Ultra-Fast-Lane-Detection-v2/blob/master/LICENSE |
+| CARLA simulator (code) | MIT | https://github.com/carla-simulator/carla |
+| BDD100K | toolkit BSD-3-Clause; images under the BDD100K licence (licence page not reachable on 2026-12-11) | https://github.com/bdd100k/bdd100k |
+| CULane | "for academic research"; no licence text on the page | https://xingangpan.github.io/projects/CULane.html |
+| KITTI | CC BY-NC-SA 3.0 | https://www.cvlibs.net/datasets/kitti/ |
+| nuScenes | CC BY-NC-SA 4.0 with additional terms | https://www.nuscenes.org/terms-of-use |
+| Argoverse 2 | data CC BY-NC-SA 4.0; code MIT | https://www.argoverse.org/about.html |
+| comma2k19 | MIT (repository) | https://github.com/commaai/comma2k19 |
