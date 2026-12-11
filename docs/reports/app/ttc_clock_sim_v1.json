@@ -1,0 +1,155 @@
+{
+ "schema": "ttc-clock-sim-v1",
+ "kind": "simulation, not a phone measurement",
+ "script": "scripts/phone/ttc_clock_sim.py",
+ "seeds": 400,
+ "box_height_noise_px": 1.0,
+ "frame_time_jitter": 0.1,
+ "error": "abs(estimated 1/TTC * true TTC - 1), true TTC < 4 s",
+ "rows": [
+  {
+   "rate_hz": 6.77,
+   "closing_mps": 8.0,
+   "true_time": {
+    "runs_with_level1": 400,
+    "true_ttc_at_level1_mean_s": 2.707,
+    "true_ttc_at_level1_sd_s": 0.201,
+    "rel_err_median": 0.0459,
+    "rel_err_p90": 0.1266
+   },
+   "rounded_time": {
+    "runs_with_level1": 400,
+    "true_ttc_at_level1_mean_s": 2.692,
+    "true_ttc_at_level1_sd_s": 0.209,
+    "rel_err_median": 0.073,
+    "rel_err_p90": 0.1789
+   }
+  },
+  {
+   "rate_hz": 6.77,
+   "closing_mps": 12.0,
+   "true_time": {
+    "runs_with_level1": 400,
+    "true_ttc_at_level1_mean_s": 2.674,
+    "true_ttc_at_level1_sd_s": 0.198,
+    "rel_err_median": 0.0371,
+    "rel_err_p90": 0.1038
+   },
+   "rounded_time": {
+    "runs_with_level1": 400,
+    "true_ttc_at_level1_mean_s": 2.661,
+    "true_ttc_at_level1_sd_s": 0.2,
+    "rel_err_median": 0.059,
+    "rel_err_p90": 0.1553
+   }
+  },
+  {
+   "rate_hz": 10.0,
+   "closing_mps": 8.0,
+   "true_time": {
+    "runs_with_level1": 400,
+    "true_ttc_at_level1_mean_s": 2.708,
+    "true_ttc_at_level1_sd_s": 0.16,
+    "rel_err_median": 0.0389,
+    "rel_err_p90": 0.1069
+   },
+   "rounded_time": {
+    "runs_with_level1": 400,
+    "true_ttc_at_level1_mean_s": 2.714,
+    "true_ttc_at_level1_sd_s": 0.172,
+    "rel_err_median": 0.0473,
+    "rel_err_p90": 0.1304
+   }
+  },
+  {
+   "rate_hz": 10.0,
+   "closing_mps": 12.0,
+   "true_time": {
+    "runs_with_level1": 400,
+    "true_ttc_at_level1_mean_s": 2.684,
+    "true_ttc_at_level1_sd_s": 0.17,
+    "rel_err_median": 0.0326,
+    "rel_err_p90": 0.0902
+   },
+   "rounded_time": {
+    "runs_with_level1": 400,
+    "true_ttc_at_level1_mean_s": 2.691,
+    "true_ttc_at_level1_sd_s": 0.182,
+    "rel_err_median": 0.0413,
+    "rel_err_p90": 0.1124
+   }
+  },
+  {
+   "rate_hz": 12.17,
+   "closing_mps": 8.0,
+   "true_time": {
+    "runs_with_level1": 400,
+    "true_ttc_at_level1_mean_s": 2.697,
+    "true_ttc_at_level1_sd_s": 0.155,
+    "rel_err_median": 0.0365,
+    "rel_err_p90": 0.097
+   },
+   "rounded_time": {
+    "runs_with_level1": 400,
+    "true_ttc_at_level1_mean_s": 2.687,
+    "true_ttc_at_level1_sd_s": 0.164,
+    "rel_err_median": 0.0592,
+    "rel_err_p90": 0.1532
+   }
+  },
+  {
+   "rate_hz": 12.17,
+   "closing_mps": 12.0,
+   "true_time": {
+    "runs_with_level1": 400,
+    "true_ttc_at_level1_mean_s": 2.685,
+    "true_ttc_at_level1_sd_s": 0.161,
+    "rel_err_median": 0.0297,
+    "rel_err_p90": 0.0836
+   },
+   "rounded_time": {
+    "runs_with_level1": 400,
+    "true_ttc_at_level1_mean_s": 2.679,
+    "true_ttc_at_level1_sd_s": 0.161,
+    "rel_err_median": 0.0497,
+    "rel_err_p90": 0.1359
+   }
+  },
+  {
+   "rate_hz": 14.44,
+   "closing_mps": 8.0,
+   "true_time": {
+    "runs_with_level1": 400,
+    "true_ttc_at_level1_mean_s": 2.705,
+    "true_ttc_at_level1_sd_s": 0.134,
+    "rel_err_median": 0.0339,
+    "rel_err_p90": 0.0888
+   },
+   "rounded_time": {
+    "runs_with_level1": 400,
+    "true_ttc_at_level1_mean_s": 2.703,
+    "true_ttc_at_level1_sd_s": 0.158,
+    "rel_err_median": 0.0543,
+    "rel_err_p90": 0.1386
+   }
+  },
+  {
+   "rate_hz": 14.44,
+   "closing_mps": 12.0,
+   "true_time": {
+    "runs_with_level1": 400,
+    "true_ttc_at_level1_mean_s": 2.7,
+    "true_ttc_at_level1_sd_s": 0.145,
+    "rel_err_median": 0.0281,
+    "rel_err_p90": 0.0783
+   },
+   "rounded_time": {
+    "runs_with_level1": 400,
+    "true_ttc_at_level1_mean_s": 2.688,
+    "true_ttc_at_level1_sd_s": 0.156,
+    "rel_err_median": 0.0453,
+    "rel_err_p90": 0.1231
+   }
+  }
+ ]
+}

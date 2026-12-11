@@ -41,7 +41,7 @@ object AppDefaults {
      * amendment 59 S12 (OSM divided-road onset gate, m = 2): offline LOSO PASS (26.2 -> 24.2 invalid/h, 0/87 threats lost), Kotlin parity
      * 246/246; ABBA 2026-11-25 frame Hz / battery PASS, false / real FAIL (run-to-run variation, B_r1 had 0 blocks). Owner decision
      * 2026-11-25: S12 is the interactive default (protocol amendment_59.default_change_s12, ABBA FAIL disclosed, no A/B video).
-     * Needs assets/osm_divided_hcm.bin (generated, gitignored); without it or outside the table S12 never blocks. Rollback: "off".
+     * Needs assets/osm_divided_hcm.bin (tracked in git); without it or outside the table S12 never blocks. Rollback: "off".
      */
     const val ONSET_GATE = "s12"
 

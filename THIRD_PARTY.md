@@ -69,7 +69,7 @@ forbid commercial use.
 | Ultra-Fast-Lane-Detection-v2 (lane student) | MIT | https://github.com/cfzd/Ultra-Fast-Lane-Detection-v2/blob/master/LICENSE |
 | CARLA simulator (code) | MIT | https://github.com/carla-simulator/carla |
 | BDD100K | toolkit BSD-3-Clause; images under the BDD100K licence (licence page not reachable on 2026-12-11) | https://github.com/bdd100k/bdd100k |
-| CULane | "for academic research"; no licence text on the page | https://xingangpan.github.io/projects/CULane.html |
+| CULane | own terms on the page: non-commercial use, no redistribution of the dataset or modified versions | https://xingangpan.github.io/projects/CULane.html |
 | KITTI | CC BY-NC-SA 3.0 | https://www.cvlibs.net/datasets/kitti/ |
 | nuScenes | CC BY-NC-SA 4.0 with additional terms | https://www.nuscenes.org/terms-of-use |
 | Argoverse 2 | data CC BY-NC-SA 4.0; code MIT | https://www.argoverse.org/about.html |

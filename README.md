@@ -136,7 +136,7 @@ Shipped defaults ([`AppDefaults.kt`](apps/android/app/src/proto/java/com/fa26ai7
 | Onset gate | `s12` | divided-road filter from an offline OpenStreetMap table |
 | Thermal policy | `app_v9` | frame-rate caps by Android thermal status (20 / 17 / 12 / 5 FPS) |
 
-The warning chain was ported from the PC pipeline to Kotlin and checked for parity: the S12 gate matched its Python mirror on 246 of 246 decisions, and range and TTC on 16 of 16 KITTI sequences within 1e-5. The detector stays
+The warning chain was ported from the PC pipeline to Kotlin and checked for parity: the S12 gate matched its Python mirror on 246 of 246 decisions, and range and TTC on 16 of 16 KITTI sequences within 1e-5. KITTI runs at 10 Hz, so that check does not cover other frame rates (see [Limitations](#limitations), row 7). The detector stays
 in fp16: int8 on the GPU cut latency by only 16 % (62.9 against 74.6 ms) and matched 0.77 of the boxes against a 0.95 gate,
 and small box shifts matter because TTC comes from box height.
 
@@ -180,7 +180,7 @@ their source files in [`canonical_numbers.json`](docs/reports/final/capstone_dra
 | **RQ1** false warnings | Other-lane vehicles inside the ego-lane polygon cause most false warnings. Of 43 candidate fixes, only the map gate S12 passed the LOSO gate on the test segments: false level-1 warnings 26.2 → 24.2 per hour (post-hoc bootstrap −2.02, 95 % CI −3.84 to −0.42) with 0 of 87 valid threats lost. It is a hypothesis for a new drive; the targets were not met. | weak to moderate |
 | **RQ2** limits | The rule loses 1.4 s of warning time and perception 0.6 s; the audible level passes 0 of 7 NHTSA-style trials. | moderate |
 | **RQ3** comparison | A trade-off, not a ranking: 97 valid threats caught at 26.9 false warnings per hour; the lead-selection rule is a measured lever. | moderate to weak |
-| **RQ4** feasibility | The 10 Hz target is met in the registered cool-start replay (12.17 Hz, minutes 5 to 20); separate hot runs (9.80 and 5.17 Hz) lie outside that test. The 15 Hz target is not met (14.44 Hz at best). | moderate |
+| **RQ4** feasibility | The 10 Hz target is met in the registered cool-start replay (12.17 Hz, minutes 5 to 20); separate hot runs (9.81 and 6.89 Hz) lie outside that test. The 15 Hz target is not met (14.44 Hz at best). | moderate |
 
 **Take-home.** Perception meets most of its accuracy gates on public benchmarks, yet the false warnings come from
 choosing the lead vehicle. The one change that helped uses information from outside the image (a map of divided roads).
@@ -250,6 +250,9 @@ range through our warning rule. openpilot (OP) and flowpilot (FP) are tier B onl
 OURS has more false warnings and catches more valid threats than OP, FP and VCA (a trade-off); against OURS_PC, LYNE_A and OADAS_A it catches more valid threats with no measurable difference in false warnings; against LYNE, SDI, VCA_A and PHONE_NAIVE it has more false warnings with no measurable valid-threat gain. Disclosed advantages for OURS: the detector and lane student were fine-tuned on A73 frames,
 S12 was selected on the test segments, and most OURS onsets were labelled in earlier sessions not blind to the system.
 
+The report gives these rates per minute: 26.9 per hour is 0.448 per minute. This OURS row applies the map gate as a PC copy
+to the phone logs of the 11 test segments; the shipped app live on the phone gave 0.482 per minute on 6 segments.
+
 ![False warnings per hour against valid threats caught for every system](docs/reports/final/capstone_drafts/charts/fig_a75_scatter.png)
 
 *Figure 4. False warnings per hour against valid threats caught: where each system sits on the trade-off.*
@@ -268,7 +271,7 @@ strict PPV (0.48 against 0.56). The three missing parts were removed together, s
 |---|--:|
 | Cool-start replay, minutes 5 to 20 (registered T10 test) | 12.17 |
 | Cool-start replay, minutes 0 to 5 | 14.44 |
-| Hot runs, whole-run means | 9.80 and 5.17 |
+| Hot runs, whole-run means | 9.81 and 6.89 |
 
 The real warning at 560 s that was lost on a hot phone is marginal (minimum TTC 2.77 s against the 2.7 s threshold). Rates are
 processed frames from replays of one clip, not fresh TTC updates (the detector runs 6.77 calls/s in minutes 5 to 20);
@@ -298,6 +301,7 @@ warning with a developing threat; (b), (c) invalid warnings.*
 | 4 | Our gates have limited power | LOSO gate on few threats; 5 imminent of 128; one marginal A-B-B-A event | A fail does not prove a cue useless; a pass does not prove an effect |
 | 5 | The comparison is not level | OURS adapted to this drive; ports; tier B uses our rule | Read as a trade-off, never as a ranking |
 | 6 | Causes are confounded | ablation paths differ in boxes and tracks; the naive baseline drops three parts at once | We cannot say which component causes the false warnings |
+| 7 | The TTC filter rounds frame time to 0.1 s, but the detector feeds it about 6.8 times per second | simulation only, [`ttc_clock_sim.py`](scripts/phone/ttc_clock_sim.py): at 6.77 Hz and 8 m/s the median error of 1/TTC rises from 4.6 % to 7.3 %; the warning moves by about 0.02 s | TTC values are noisier than they need to be; not measured on the phone |
 
 The real-road miss rate was not estimated. **No claim of safety is made**, nor any claim about imminent-collision
 warnings on real roads or generalisation beyond one city.
@@ -357,7 +361,7 @@ from environment variables, not from the team's drives: `QUAN_LANE_ARTIFACTS` (l
 `needs_data` and skipped by default (`-m needs_data` runs them). [`scripts/INDEX.md`](scripts/INDEX.md) lists every
 script with its purpose.
 
-Integration gate tests (some launch Linux shell scripts and need a Linux or WSL environment):
+Integration gate tests (they need PyTorch, see `envs/`; some launch Linux shell scripts and need Linux or WSL):
 
 ```powershell
 python -m pytest -q "Phân chia/Integration_Triet_Khang/gates/tests"
@@ -426,10 +430,12 @@ This repository is **public**, at the committee's request. It contains the GPS t
 `apps/android/app/src/proto/assets/scenarios/scenario_NN_gps.csv` (position, speed and heading once per second), so the
 route and the time of each drive can be seen.
 
-On 9 December 2026 the scenario clips from before blurring were removed from the whole git history: each old clip was
+On 9 December 2026 the scenario clips from before blurring were removed from all branches and tags: each old clip was
 replaced by its blurred version (`git filter-repo`), and the branches and tags that held them were force-pushed. The
 release `adas-thesis-v0.5.2-20261207` now carries app 0.5.2b, which differs from 0.5.2 only in the blurred clips and
-their sizes and checksums in `scenarios.json`. Copies made before that date may still hold the old clips.
+their sizes and checksums in `scenarios.json`. GitHub still keeps the old
+commits in pull requests #6 and #7, so the old clips can still be downloaded there. Other copies made before that date may
+also hold them.
 
 EgoBlur runs on our own PC. Blurred frames of the A73 drive were sent to two cloud AI services during development:
 Anthropic Claude and OpenAI ChatGPT/Codex.
