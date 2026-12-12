@@ -1,7 +1,9 @@
 # Model weights
 
-Weights are not stored in git. They are in the project Drive folder `ADAS/FA26AI50_submission/weights/`
-(access is given with the submission). Check the sha256 before use.
+The 12 models below are stored in this repository (added 2026-12-12 at the committee's request). The phone models sit in
+the Android asset folder named in the last column, so the app builds as cloned; the PC-only `.pt` files sit in this
+folder. The project Drive folder `ADAS/FA26AI50_submission/weights/` keeps the same files as a mirror. Check the sha256
+before use (`sha256sum` or `Get-FileHash`).
 
 | Model | File | sha256 | Thesis | Android asset folder |
 |---|---|---|---|---|

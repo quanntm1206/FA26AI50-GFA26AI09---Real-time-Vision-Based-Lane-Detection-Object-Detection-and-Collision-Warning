@@ -406,7 +406,7 @@ not the AGPL-3.0 grant above.
 
 ## Weights, datasets and third-party code
 
-Neither weights nor datasets are stored in git. See [`weights/README.md`](weights/README.md) and
+The 12 thesis models are stored in git (phone models in the Android asset folders, PC models in `weights/`); datasets are not. See [`weights/README.md`](weights/README.md) and
 [`datasets/README.md`](datasets/README.md). Third-party code, models and data, including the open-source FCW systems
 used as comparators (openpilot, flowpilot, open-adas, Vehicle-CV-ADAS, Lyne-ADAS, self-driving-ish), are listed with
 their licences in [`THIRD_PARTY.md`](THIRD_PARTY.md).

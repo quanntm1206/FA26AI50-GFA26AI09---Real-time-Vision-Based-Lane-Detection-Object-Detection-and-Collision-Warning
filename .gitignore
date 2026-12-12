@@ -8,6 +8,12 @@ external/
 **/artifacts/**
 !**/artifacts/.gitkeep
 **/weights/
+# Committee request 2026-12-12: the 12 thesis models listed in weights/README.md are tracked; other weights stay out
+!/weights/
+/weights/*
+!/weights/README.md
+!/weights/d1_rfs_best.pt
+!/weights/D4-7c_fold*_seed*.pt
 **/runs/
 **/wandb/
 

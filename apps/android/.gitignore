@@ -6,3 +6,9 @@ app/build/
 .gradle/
 local.properties
 **/*.tflite
+# Committee request 2026-12-12: the thesis models listed in weights/README.md are tracked
+!app/src/proto/assets/models/yolo11n_e5_544x960_fp16_dd.tflite
+!app/src/proto/assets/models/clrnet-r18-e5-640x256.onnx
+!app/src/proto/assets/models/clrnet-r18.int8.backbone_neck.onnx
+!app/src/proto/assets/models/marking_c16_ensemble.onnx
+!app/src/marking2/assets/models/ufldv2s800_student_a13d2_qdq_u16_pc.onnx
