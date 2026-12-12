@@ -6,7 +6,7 @@ A file or key that is missing is written as "chưa có số (reason)". No number
 
 CLI example:
   python scripts/report/build_final_report.py --repo . --out-dir docs/reports/final
-  python scripts/report/build_final_report.py --repo . --file app_fps=E:/wt_app_test/docs/reports/app/app_fps_v1.json --no-docx
+  python scripts/report/build_final_report.py --repo . --file app_fps=<ADAS_APP_TEST_REPO>/docs/reports/app/app_fps_v1.json --no-docx
 
 DOCX: calls the repo's `md_to_docx.py` (found under docs/reports/, review2 first). When no converter exists it falls back to a
 small python-docx writer (`--docx-only <md>`). Python is taken from this interpreter, else from the venv in --venv.
@@ -15,6 +15,8 @@ When python-docx is not installed anywhere the DOCX is skipped and the reason is
 The pure functions (number formatting, missing-source wording, key lookup, section assembly) import nothing heavy.
 """
 from __future__ import annotations
+
+import os
 
 import argparse
 import json
@@ -29,17 +31,17 @@ NO_INPUT = "không có trong dữ liệu đầu vào"
 
 # file id -> path. A relative path is resolved against --repo.
 FILES = {
-    "d1_sanity": "D:/FA26AI71_d4/out/E5_m1quan-5060ti_20261101/d1_sanity.json",
-    "d_b_result": "D:/FA26AI71_d4/out/E5_m1quan-5060ti_20261101/D-b/result.json",
-    "o2": "E:/week_runs/results/O2_s17.json",
+    "d1_sanity": os.environ.get("ADAS_D_ROOT", "local_data/FA26AI71_") + "d4/out/E5_m1quan-5060ti_20261101/d1_sanity.json",
+    "d_b_result": os.environ.get("ADAS_D_ROOT", "local_data/FA26AI71_") + "d4/out/E5_m1quan-5060ti_20261101/D-b/result.json",
+    "o2": os.path.join(os.environ.get("ADAS_RESULTS_ROOT", "local_data/week_runs/results"), "O2_s17.json"),
     "lane_seed": "docs/reports/task2/Task2_Lane/analysis/lane_seed_results.json",
-    "w640_s17": "D:/FA26AI71_lane_student/results/w640_seed17_summary.json",
-    "w640_s29": "D:/FA26AI71_lane_student/results/w640_seed29_summary.json",
-    "w640_s43": "D:/FA26AI71_lane_student/results/w640_seed43_summary.json",
+    "w640_s17": os.environ.get("ADAS_D_ROOT", "local_data/FA26AI71_") + "lane_student/results/w640_seed17_summary.json",
+    "w640_s29": os.environ.get("ADAS_D_ROOT", "local_data/FA26AI71_") + "lane_student/results/w640_seed29_summary.json",
+    "w640_s43": os.environ.get("ADAS_D_ROOT", "local_data/FA26AI71_") + "lane_student/results/w640_seed43_summary.json",
     "group_d": "docs/reports/app/group_d_v1.json",
     "kitti": "docs/reports/app/kitti_replay_v1.json",
     "app_test": "docs/reports/app/app_test_v1.json",
-    "app_fps": "E:/wt_app_test/docs/reports/app/app_fps_v1.json",
+    "app_fps": os.path.join(os.environ.get("ADAS_APP_TEST_REPO", "."), "docs/reports/app/app_fps_v1.json"),
     "pvt": "docs/reports/app/phone_vs_teacher_v1_report.json",
     "pvpc": "docs/reports/app/phone_vs_pc_models.json",
 }
@@ -742,7 +744,7 @@ def main(argv=None):
     ap.add_argument("--out-dir", default="docs/reports/final")
     ap.add_argument("--name", default="bao_cao_cuoi_FA26AI71")
     ap.add_argument("--file", action="append", default=[], metavar="ID=PATH", help="override a source path, e.g. app_fps=E:/x/app_fps_v1.json")
-    ap.add_argument("--venv", default="D:/FA26AI71_lane_phone/venv", help="fallback venv that may hold python-docx")
+    ap.add_argument("--venv", default=os.environ.get("ADAS_D_ROOT", "local_data/FA26AI71_") + "lane_phone/venv", help="fallback venv that may hold python-docx")
     ap.add_argument("--no-docx", action="store_true")
     ap.add_argument("--docx-only", metavar="MD", help="write the DOCX of an existing markdown with the built-in writer and exit")
     args = ap.parse_args(argv)

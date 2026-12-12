@@ -11,14 +11,14 @@ over the shared rows is <= 0.04 * 1640 px; both sides absent agrees, one absent 
 Geometry as the registered run: image 1640x590, crop top 0, crop height 590 (y_ref = 501.5). CI = percentile bootstrap over images
 (2000 resamples, seed 17, 95%), the same resamples for agree / left / right.
 
-  python scripts/eval/lane_layer_a.py --student-dir D:/FA26AI71_lane_student/qdq_val/u16_pc_clean_v3/predictions \
-      --teacher-dir <CLRNet VAL predictions dir> --list "E:/Đồ án/data/canonical/CULane/list/val.txt" \
-      --out E:/week_runs/eval/lane_layer_a.json
+  python scripts/eval/lane_layer_a.py --student-dir <ADAS_D_ROOT>/FA26AI71_lane_student/qdq_val/u16_pc_clean_v3/predictions \
+      --teacher-dir <CLRNet VAL predictions dir> --list "<ADAS_DATA_ROOT>/canonical/CULane/list/val.txt" \
+      --out <ADAS_EVAL_ROOT>/lane_layer_a.json
 
-Defaults: --student-dir is the QDQ u16-pc + cleaner v3 run (VAL F1 0.774805, D:/FA26AI71_lane_student/qdq_val/u16_pc_clean_v3/eval.json);
---list is the CULane val list. --teacher-dir has no default. A candidate found on disk (not verified here): D:/FA26AI71_lane_curve/export/rfs_app_val/predictions
+Defaults: --student-dir is the QDQ u16-pc + cleaner v3 run (VAL F1 0.774805, <ADAS_D_ROOT>/FA26AI71_lane_student/qdq_val/u16_pc_clean_v3/eval.json);
+--list is the CULane val list. --teacher-dir has no default. A candidate found on disk (not verified here): <ADAS_D_ROOT>/FA26AI71_lane_curve/export/rfs_app_val/predictions
 (its meta.json says model clrnet-r18.onnx, 800x320, 9,675 images of list/val.txt); check its sha256 against the lane teacher
-E:/adastest_data/models/models/clrnet-r18.onnx before relying on it.
+<ADAS_TEST_DATA>/models/models/clrnet-r18.onnx before relying on it.
 
 Exit codes: 0 done; 2 bad input (test list, missing student folder, prediction files missing for some images unless --missing-as-empty,
 malformed lines.txt); 3 the CLRNet VAL predictions do not exist (teacher folder absent or without any .lines.txt of the list).
@@ -27,6 +27,7 @@ Pure functions (numpy only): lines_txt_to_lanes, list_to_relpaths, score_images,
 block; a one-line JSON summary is printed.
 """
 
+import os
 import argparse
 import json
 import re
@@ -45,9 +46,9 @@ CROP_TOP, CROP_H = 0, 590
 BOOT_N = 2000
 BOOT_SEED = 17
 EXPECTED_VAL_IMAGES = 9675
-DEFAULT_STUDENT = "D:/FA26AI71_lane_student/qdq_val/u16_pc_clean_v3/predictions"
-DEFAULT_LIST = "E:/Đồ án/data/canonical/CULane/list/val.txt"
-DEFAULT_OUT = "E:/week_runs/eval/lane_layer_a.json"
+DEFAULT_STUDENT = os.environ.get("ADAS_D_ROOT", "local_data/FA26AI71_") + "lane_student/qdq_val/u16_pc_clean_v3/predictions"
+DEFAULT_LIST = os.path.join(os.environ.get("ADAS_DATA_ROOT", "local_data/data"), "canonical/CULane/list/val.txt")
+DEFAULT_OUT = os.path.join(os.environ.get("ADAS_EVAL_ROOT", "local_data/week_runs/eval"), "lane_layer_a.json")
 METRICS = ("agree_rate", "left_rate", "right_rate")
 _TEST_WORD = re.compile(r"(^|[^a-z])test([^a-z]|$)", re.IGNORECASE)
 

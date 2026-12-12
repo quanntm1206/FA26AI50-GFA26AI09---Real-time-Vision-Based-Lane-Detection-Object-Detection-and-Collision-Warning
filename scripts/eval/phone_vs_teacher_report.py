@@ -31,11 +31,11 @@ fidelity is descriptive only and the gates of that part are not evaluable):
 Fallback for a part without computed units: a "per_segment" object {id: value} next to the set-level numbers of the labeled-set json.
 
 Run from any folder with the Windows venv that has numpy + matplotlib (matplotlib 3.11 is installed there; if it is ever missing use
-D:\\FA26AI71_lane_phone\\venv instead; `--no-png` skips the chart and needs numpy only). The KITTI per-sequence part also needs pandas
+<lane phone venv> instead; `--no-png` skips the chart and needs numpy only). The KITTI per-sequence part also needs pandas
 and the dtt checkout, so run it where kitti_layer_a.py ran:
 
-  E:\\venvs\\dtt\\Scripts\\python.exe scripts/eval/phone_vs_teacher_report.py --eval-root E:/week_runs/eval \\
-      --runs-root E:/adastest_data/runs/main/P --kitti-runs E:/adastest_data/runs/B --dtt "E:/Đồ án/Distance_TTC_v2" \\
+  <dtt venv>\\python.exe scripts/eval/phone_vs_teacher_report.py --eval-root <ADAS_EVAL_ROOT> \\
+      --runs-root <ADAS_TEST_DATA>/runs/main/P --kitti-runs <ADAS_TEST_DATA>/runs/B --dtt "<ADAS_PROJECT_ROOT>/Distance_TTC_v2" \\
       --out-json docs/reports/app/phone_vs_teacher_v1_report.json --out-md docs/reports/app/phone_vs_teacher_v1.md \\
       --out-png docs/reports/app/phone_vs_teacher_v1.png
 
@@ -45,6 +45,7 @@ apply_validity, largest_gap, worst_cell_gap, signed_loss, spearman, segment_boot
 select_detector_candidates, object_chunk_values, per_unit_abs_rel, validity_from_maps and the build_* functions.
 """
 
+import os
 import argparse
 import json
 import math
@@ -73,9 +74,9 @@ RANGE_RATIO = 1.10
 MIN_CELL_N = 30
 BDD_CHUNK = 200
 DEFAULT_DETECTOR_NAME = "D-b"
-DEFAULT_RUNS_ROOT = "E:/adastest_data/runs/main/P"
-DEFAULT_KITTI_RUNS = "E:/adastest_data/runs/B"
-DEFAULT_DTT = "E:/Đồ án/Distance_TTC_v2"
+DEFAULT_RUNS_ROOT = os.path.join(os.environ.get("ADAS_TEST_DATA", "local_data/adastest_data"), "runs/main/P")
+DEFAULT_KITTI_RUNS = os.path.join(os.environ.get("ADAS_TEST_DATA", "local_data/adastest_data"), "runs/B")
+DEFAULT_DTT = os.path.join(os.environ.get("ADAS_PROJECT_ROOT", "local_data/project"), "Distance_TTC_v2")
 EPS = 1e-9
 DEFAULT_VARIANT = "F0L"
 STUDENT_VARIANT = "F12L"
@@ -1304,7 +1305,7 @@ def draw_chart(points, out_png):
 def build_parser():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     app = ROOT / "docs" / "reports" / "app"
-    ap.add_argument("--eval-root", default="E:/week_runs/eval", help="folder with bdd_layer_a/, kitti_layer_a.json, lane_layer_a.json, a73/")
+    ap.add_argument("--eval-root", default=os.environ.get("ADAS_EVAL_ROOT", "local_data/week_runs/eval"), help="folder with bdd_layer_a/, kitti_layer_a.json, lane_layer_a.json, a73/")
     ap.add_argument("--protocol", default=str(app / "phone_vs_teacher_v1.json"))
     ap.add_argument("--app-fps", default=str(app / "app_fps_v1.json"))
     ap.add_argument("--app-test", default=str(app / "app_test_v1.json"))
