@@ -1,0 +1,34 @@
+{
+ "protocol": "docs/reports/app/app_test_protocol_v1.json group D",
+ "detector_parity_dd": {
+  "gpu": {
+   "phone_mAP50": 0.586500536168667,
+   "replica_mAP50": 0.589737498133136,
+   "A_map_abs_diff": 0.0032369619644689873,
+   "C_precision_abs_diff": 0.00102811012362658,
+   "C_recall_abs_diff": 0.0007441860465116079,
+   "D_box_match": 0.9948661532819949,
+   "D_boxes": 2727,
+   "pass": {
+    "A": true,
+    "C": true,
+    "D": true
+   }
+  },
+  "cpu": {
+   "phone_mAP50": 0.5881259383655049,
+   "replica_mAP50": 0.589737498133136,
+   "A_map_abs_diff": 0.0016115597676311655,
+   "C_precision_abs_diff": 0.00115414767283184,
+   "C_recall_abs_diff": 0.0007441860465116079,
+   "D_box_match": 0.9944994499449945,
+   "D_boxes": 2727,
+   "pass": {
+    "A": true,
+    "C": true,
+    "D": true
+   }
+  }
+ },
+ "lane_parity": {}
+}

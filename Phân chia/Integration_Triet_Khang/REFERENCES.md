@@ -66,6 +66,12 @@ Khi trích trong báo cáo: dùng đúng mục "Trích dẫn" bên dưới, ghi 
 | Integer quantization | B. Jacob et al. *Quantization and Training of Neural Networks for Efficient Integer-Arithmetic-Only Inference.* CVPR 2018 | https://doi.org/10.1109/CVPR.2018.00286 | int8 trên điện thoại | không nói gì về fp16, nên không áp dụng cho E5 |
 | Quantization whitepaper | R. Krishnamoorthi. *Quantizing deep convolutional networks for efficient inference: A whitepaper.* arXiv:1806.08342, 2018 | https://arxiv.org/abs/1806.08342 | int8 trên điện thoại | không thử entropy hay percentile calibration |
 
+## 3f. Paper ĐÃ DÙNG cho horizon / lane ảo (app_fps_protocol_v1 amendment 6, 2026-11-20)
+| Tên | Trích dẫn | Link | Dùng ở đâu | Dùng thế nào |
+|---|---|---|---|---|
+| VPGNet | S. Lee et al. *VPGNet: Vanishing Point Guided Network for Lane and Road Marking Detection and Recognition.* ICCV 2017 | https://doi.org/10.1109/ICCV.2017.215 | `marking/VanishingPoint.kt`, `marking/LanePlausibility.kt` | lane hội tụ về điểm tụ → loại lane không hội tụ (kết quả: FAIL gate G3/OV, cờ tắt) |
+| Flat-road geometry | G. P. Stein, O. Mano, A. Shashua. *Vision-based ACC with a Single Camera: Bounds on Range and Range Rate Accuracy.* IEEE IV 2003 | https://doi.org/10.1109/IVS.2003.1212895 | `marking/VirtualLane.kt`, `CalibrationActivity.kt` | lane ảo từ hàng horizon + chiều cao camera + bề rộng xe |
+Kiểm Crossref provenance `pass` (2026-11-20).
 ## 4. Ghi chú phương pháp tự làm (không phải paper, phải mô tả trong báo cáo)
 - Pack seg BDD100K v1: mask **dẫn xuất** = vùng liên thông 8 hướng của semantic map chính thức (`dataset/BDD100K_INSSEG.md`).
 - Pack det BDD100K v2: sửa lỗi v1 thiếu pedestrian/motorcycle/bicycle (tên 2018 `person/motor/bike`), `protocol/dataset_registry_v1.json`.
@@ -84,3 +90,12 @@ Khi trích trong báo cáo: dùng đúng mục "Trích dẫn" bên dưới, ghi 
 | CAMP FCW | Kiefer et al. (CAMP), *Forward Collision Warning Requirements Project Final Report*, NHTSA DOT HS 809 574 | https://rosap.ntl.bts.gov/view/dot/34015 | amendment 19 | ngưỡng cảnh báo theo inverse TTC (giống biến r = 1/TTC của EKF-h) |
 | Euro NCAP AEB/LSS VRU v4.4 | Euro NCAP, *AEB/LSS VRU Systems Test Protocol v4.4* | https://cdn.euroncap.com/cars/assets/euro_ncap_aeb_lss_vru_test_protocol_v44_dd724da89d.pdf | amendment 19 | mốc FCW trước TTC 1.7 s, so với ngưỡng 2.7 s của app |
 | TTC từ chuyển động | M. Kılıçarslan, J. Y. Zheng. *Predict Vehicle Collision by TTC From Motion Using a Single Video Camera.* IEEE T-ITS 2019, doi 10.1109/TITS.2018.2819827 (Crossref provenance pass 2026-11-22) | https://doi.org/10.1109/tits.2018.2819827 | amendment 19 | TTC đơn camera từ độ giãn ảnh cần lọc nhiễu; cơ sở cho ứng viên U1 (cận dưới inverse TTC) |
+
+## 3g. Paper ĐÃ DÙNG cho ổn định lane / box / lead trên app A73 (app_fps_protocol_v1 amendment 4-5, 2026-11-19)
+| Tên | Trích dẫn | Link | Dùng ở đâu | Dùng thế nào |
+|---|---|---|---|---|
+| UFLDv2 row anchor | Z. Qin, P. Zhang, X. Li. *Ultra Fast Deep Lane Detection With Hybrid Anchor Driven Ordinal Classification.* IEEE TPAMI | https://doi.org/10.1109/TPAMI.2022.3182097 | `marking/LaneCurve.kt`, `UfldV2Decoder.kt` (window), RT1 grid 200 | lý do lượng tử hoá theo hàng; đường cong thay cho điểm (L1), cửa sổ softmax (SD), lưới mịn (RT1) — đều không qua gate |
+| Lane tracking Kalman | J. C. McCall, M. M. Trivedi. *Video-Based Lane Estimation and Tracking for Driver Assistance.* IEEE T-ITS 7(1), 2006 | https://doi.org/10.1109/tits.2006.869595 | `marking/LaneSmootherV3.kt` (L2) | Kalman trên hệ số đường cong theo slot — kết quả âm (J2 tệ hơn) |
+| 1 Euro filter | G. Casiez, N. Roussel, D. Vogel. *1 € Filter.* ACM CHI 2012 | https://doi.org/10.1145/2207676.2208639 | `proto/BoxSmoother.kt` (B1, mặc định), `marking/LaneHudSmoother.kt` (HS, âm) | lọc box hiển thị theo tốc độ |
+| SORT | A. Bewley et al. *Simple Online and Realtime Tracking.* IEEE ICIP 2016 | https://doi.org/10.1109/ICIP.2016.7533003 | `proto/BoxSmoother.kt` | giữ box 3 frame khi mất track |
+Kiểm Crossref provenance `pass` (2026-11-19). Chỉ dùng ý tưởng phương pháp, không dùng số liệu benchmark của paper.
