@@ -1,0 +1,335 @@
+{
+ "schema": "a73_adapt_report_v1",
+ "params": {
+  "gate": "D:/FA26AI71_d4/out/a73_adapt/gate.json",
+  "runs_dir": "D:/FA26AI71_d4/out/a73_adapt",
+  "e5_dir": "D:/FA26AI71_d4/out/E5_m1quan-5060ti_20261101",
+  "protocol": "E:/wt_eval/docs/reports/object/a73_adapt_v1.json",
+  "out_md": "E:/wt_eval/docs/reports/object/a73_adapt_v1_result.md",
+  "out_json": "E:/wt_eval/docs/reports/object/a73_adapt_v1_result.json",
+  "out_png": "E:/wt_eval/docs/reports/object/a73_adapt_v1.png",
+  "std": "sample (ddof=1), n/a for one run",
+  "ci_source": "gate.json (paired session bootstrap, not recomputed here)"
+ },
+ "protocol": {
+  "schema": "a73_adapt_v1",
+  "registered_utc": "2026-11-17",
+  "gate_wording": {
+   "keep_bdd": "mean over seeds of BDD val 7-class mAP50 >= 0.5673 (G1)",
+   "a73_gain": "fold B AP7 (mean over seeds) >= D-b + 0.03 and the paired bootstrap 95% CI of the difference above 0",
+   "X2_vs_X1": "X2 is preferred only if fold B AP7 >= X1 + 0.02 with CI above 0, else X1 (simpler data)",
+   "parity": "exported TFLite fp16 544x960: parity A/C/D as app_test_protocol_v1 (|dmAP50| <= 0.01, P/R within 0.02, box match >= 0.95)",
+   "phone": "F15 = F13 with the winning detector: T10, L3, det_rate >= 5 on 3 runs (speed only, see leakage)"
+  }
+ },
+ "gate_json": {
+  "schema": "a73_adapt_gate_v1",
+  "pass": true,
+  "winner": "X1"
+ },
+ "runs": [
+  {
+   "run": "D-b",
+   "family": "baseline",
+   "seed": 17,
+   "bdd_val_mAP50_pt": 0.5800377428433305,
+   "bdd_val_mAP50_tflite": 0.5748087599163968,
+   "fold_b_ap7": 0.34794719465131074,
+   "parity": "pending",
+   "status": "done",
+   "in_gate_json": true,
+   "deviation": null
+  },
+  {
+   "run": "D-d",
+   "family": "X1",
+   "seed": 17,
+   "bdd_val_mAP50_pt": 0.5826353185642671,
+   "bdd_val_mAP50_tflite": 0.5788262682666072,
+   "fold_b_ap7": 0.4216965118330313,
+   "parity": "pending",
+   "status": "done",
+   "in_gate_json": true,
+   "deviation": null
+  },
+  {
+   "run": "X1_s29",
+   "family": "X1",
+   "seed": 29,
+   "bdd_val_mAP50_pt": 0.5788780304661427,
+   "bdd_val_mAP50_tflite": 0.5777528140553139,
+   "fold_b_ap7": 0.40337468646963937,
+   "parity": "pending",
+   "status": "done",
+   "in_gate_json": true,
+   "deviation": "the first training attempt was stopped by a transient 'CUDA error: unknown error' at 2026-11-17T19:55Z; the run was rerun from last.pt on 2026-11-18T04:03Z. The state files of the failed attempt are kept as *.failed_cuda_20261118. The reported numbers come from the rerun (train_meta.json 'train_wall_s_this_session' covers the rerun session only)."
+  },
+  {
+   "run": "X1_s43",
+   "family": "X1",
+   "seed": 43,
+   "bdd_val_mAP50_pt": 0.5776915706278443,
+   "bdd_val_mAP50_tflite": 0.5763745083424564,
+   "fold_b_ap7": 0.4170698093227051,
+   "parity": "pending",
+   "status": "done",
+   "in_gate_json": true,
+   "deviation": null
+  },
+  {
+   "run": "X2_s17",
+   "family": "X2",
+   "seed": 17,
+   "bdd_val_mAP50_pt": 0.5818979414230955,
+   "bdd_val_mAP50_tflite": 0.5774251239762619,
+   "fold_b_ap7": 0.3049547041068662,
+   "parity": "pending",
+   "status": "done",
+   "in_gate_json": true,
+   "deviation": null
+  },
+  {
+   "run": "X2_s29",
+   "family": "X2",
+   "seed": 29,
+   "bdd_val_mAP50_pt": null,
+   "bdd_val_mAP50_tflite": null,
+   "fold_b_ap7": null,
+   "parity": "pending",
+   "status": "not run (X2 stop rule)",
+   "in_gate_json": false,
+   "deviation": null
+  },
+  {
+   "run": "X2_s43",
+   "family": "X2",
+   "seed": 43,
+   "bdd_val_mAP50_pt": null,
+   "bdd_val_mAP50_tflite": null,
+   "fold_b_ap7": null,
+   "parity": "pending",
+   "status": "not run (X2 stop rule)",
+   "in_gate_json": false,
+   "deviation": null
+  }
+ ],
+ "deviations": [
+  {
+   "run": "X1_s29",
+   "text": "the first training attempt was stopped by a transient 'CUDA error: unknown error' at 2026-11-17T19:55Z; the run was rerun from last.pt on 2026-11-18T04:03Z. The state files of the failed attempt are kept as *.failed_cuda_20261118. The reported numbers come from the rerun (train_meta.json 'train_wall_s_this_session' covers the rerun session only)."
+  }
+ ],
+ "families": {
+  "X1": {
+   "runs": [
+    "D-d",
+    "X1_s29",
+    "X1_s43"
+   ],
+   "seeds_done": [
+    "D-d",
+    "X1_s29",
+    "X1_s43"
+   ],
+   "n_done": 3,
+   "n_total": 3,
+   "complete": true,
+   "stopped": false,
+   "bdd_pt": {
+    "n": 3,
+    "mean": 0.579734973219418,
+    "std": 0.002580876610090946
+   },
+   "bdd_tflite": {
+    "n": 3,
+    "mean": 0.5776511968881258,
+    "std": 0.0012290346691279652
+   },
+   "ap7": {
+    "n": 3,
+    "mean": 0.41404700254179194,
+    "std": 0.009527609447689859
+   },
+   "keep_bdd": {
+    "value": 0.579734973219418,
+    "threshold": 0.5673,
+    "meets_threshold": true,
+    "gate_pass": true,
+    "verdict": "PASS"
+   },
+   "a73_gain": {
+    "ap7_mean": 0.4140470025417919,
+    "d_b": 0.34794719465131074,
+    "diff": 0.06609980789048114,
+    "ci95": [
+     0.0505974338508377,
+     0.09114297183298245
+    ],
+    "threshold": 0.03,
+    "ci_above_zero": true,
+    "meets_threshold": true,
+    "gate_pass": true,
+    "n_frames": 299,
+    "n_groups": 12,
+    "draws": 2000,
+    "seed": 17,
+    "group_by": "session",
+    "verdict": "PASS"
+   },
+   "gate_json_runs": [
+    "D-d",
+    "X1_s29",
+    "X1_s43"
+   ],
+   "gate_json_in_sync": true
+  },
+  "X2": {
+   "runs": [
+    "X2_s17",
+    "X2_s29",
+    "X2_s43"
+   ],
+   "seeds_done": [
+    "X2_s17"
+   ],
+   "n_done": 1,
+   "n_total": 3,
+   "complete": false,
+   "stopped": true,
+   "bdd_pt": {
+    "n": 1,
+    "mean": 0.5818979414230955,
+    "std": null
+   },
+   "bdd_tflite": {
+    "n": 1,
+    "mean": 0.5774251239762619,
+    "std": null
+   },
+   "ap7": {
+    "n": 1,
+    "mean": 0.3049547041068662,
+    "std": null
+   },
+   "keep_bdd": {
+    "value": 0.5818979414230955,
+    "threshold": 0.5673,
+    "meets_threshold": true,
+    "gate_pass": false,
+    "verdict": "not completed (stopped early; 1/3 seeds run)"
+   },
+   "a73_gain": {
+    "ap7_mean": 0.3049547041068662,
+    "d_b": 0.34794719465131074,
+    "diff": -0.04299249054444454,
+    "ci95": [
+     -0.06576235023906737,
+     0.03609770095979406
+    ],
+    "threshold": 0.03,
+    "ci_above_zero": false,
+    "meets_threshold": false,
+    "gate_pass": false,
+    "n_frames": 299,
+    "n_groups": 12,
+    "draws": 2000,
+    "seed": 17,
+    "group_by": "session",
+    "verdict": "FAIL (stopped early; 1/3 seeds run)"
+   },
+   "gate_json_runs": [
+    "X2_s17"
+   ],
+   "gate_json_in_sync": true
+  }
+ },
+ "gates": {
+  "keep_bdd": {
+   "X1": {
+    "value": 0.579734973219418,
+    "threshold": 0.5673,
+    "meets_threshold": true,
+    "gate_pass": true,
+    "verdict": "PASS"
+   },
+   "X2": {
+    "value": 0.5818979414230955,
+    "threshold": 0.5673,
+    "meets_threshold": true,
+    "gate_pass": false,
+    "verdict": "not completed (stopped early; 1/3 seeds run)"
+   }
+  },
+  "a73_gain": {
+   "X1": {
+    "ap7_mean": 0.4140470025417919,
+    "d_b": 0.34794719465131074,
+    "diff": 0.06609980789048114,
+    "ci95": [
+     0.0505974338508377,
+     0.09114297183298245
+    ],
+    "threshold": 0.03,
+    "ci_above_zero": true,
+    "meets_threshold": true,
+    "gate_pass": true,
+    "n_frames": 299,
+    "n_groups": 12,
+    "draws": 2000,
+    "seed": 17,
+    "group_by": "session",
+    "verdict": "PASS"
+   },
+   "X2": {
+    "ap7_mean": 0.3049547041068662,
+    "d_b": 0.34794719465131074,
+    "diff": -0.04299249054444454,
+    "ci95": [
+     -0.06576235023906737,
+     0.03609770095979406
+    ],
+    "threshold": 0.03,
+    "ci_above_zero": false,
+    "meets_threshold": false,
+    "gate_pass": false,
+    "n_frames": 299,
+    "n_groups": 12,
+    "draws": 2000,
+    "seed": 17,
+    "group_by": "session",
+    "verdict": "FAIL (stopped early; 1/3 seeds run)"
+   }
+  },
+  "X2_vs_X1": {
+   "diff": null,
+   "ci95": null,
+   "threshold": 0.02,
+   "gate_pass": false,
+   "verdict": "not evaluated (X2 stopped after 1/3 seeds)"
+  },
+  "parity": {
+   "verdict": "PENDING (device test not reported)"
+  },
+  "phone": {
+   "verdict": "PENDING (F15 not reported)"
+  }
+ },
+ "winner": {
+  "value": "X1",
+  "decided": true,
+  "state": "X1 3/3 seeds, complete; X2 1/3 seeds, stopped"
+ },
+ "leakage": "fold A includes session 20261004_130656, the session of the FPS clip a73_130656_20min: phone runs of an A73-trained detector on that clip measure speed only, not accuracy or fidelity",
+ "next_step": "F15 phone runs (F13 with the X1 detector: T10, L3, det_rate >= 5 on 3 runs), for speed only. Session 20261004_130656 is in fold A, so those runs say nothing about accuracy; accuracy claims stay with fold B AP7.",
+ "pending_runs": [],
+ "not_run_runs": [
+  "X2_s29",
+  "X2_s43"
+ ],
+ "notes": [
+  "X2 keep_bdd meets its threshold on the 1 seed(s) so far, but gate.json sets pass=false because the registered gate is on the mean over 3 seeds; the family was stopped early, so this gate is not completed.",
+  "The bootstrap CI resamples the 12 fold B session groups only; it does not include training-seed variance. X2 rests on a single seed, which is weak evidence (protocol: \"1 seed = weak\").",
+  "X1_s29 deviation: the first training attempt was stopped by a transient 'CUDA error: unknown error' at 2026-11-17T19:55Z; the run was rerun from last.pt on 2026-11-18T04:03Z. The state files of the failed attempt are kept as *.failed_cuda_20261118. The reported numbers come from the rerun (train_meta.json 'train_wall_s_this_session' covers the rerun session only)."
+ ],
+ "warnings": []
+}

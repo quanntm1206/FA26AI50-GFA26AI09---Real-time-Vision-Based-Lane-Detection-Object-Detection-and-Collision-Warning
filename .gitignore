@@ -8,6 +8,12 @@ external/
 **/artifacts/**
 !**/artifacts/.gitkeep
 **/weights/
+# Committee request 2026-12-12: the 12 thesis models listed in weights/README.md are tracked; other weights stay out
+!/weights/
+/weights/*
+!/weights/README.md
+!/weights/d1_rfs_best.pt
+!/weights/D4-7c_fold*_seed*.pt
 **/runs/
 **/wandb/
 
@@ -55,3 +61,5 @@ apps/android/lynebench/src/main/assets/
 apps/android/lynebench/build/
 # Weights of Khang's imported Distance_TTC_v2 (kept in tag archive/khang/ttc-dev-oxs-v13-20261121)
 Phân chia/Khang/Distance_TTC_v2/results/v13_deploy/*.onnx
+# TFLite export calibration sample written next to the runner (a73_adapt)
+calibration_image_sample_data_*.npy
