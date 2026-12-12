@@ -12,13 +12,14 @@ A range whose runs are not all in the runs folder, or when pandas / dtt cannot b
 already in kitti_replay_v1.json (its own bins 0-20 / 20-40 / 40+ m) under "replay_json". "replay_json" is always written, to compare the
 recomputed AbsRel with the registered one (the pairs here also drop range_m <= 0).
 
-  python scripts/eval/kitti_layer_a.py --replay-json docs/reports/app/kitti_replay_v1.json --runs E:/adastest_data/runs/B \
-      --dtt "E:/Đồ án/Distance_TTC_v2" --out E:/week_runs/eval/kitti_layer_a.json
+  python scripts/eval/kitti_layer_a.py --replay-json docs/reports/app/kitti_replay_v1.json --runs <ADAS_TEST_DATA>/runs/B \
+      --dtt "<ADAS_PROJECT_ROOT>/Distance_TTC_v2" --out <ADAS_EVAL_ROOT>/kitti_layer_a.json
 
 The pure functions (range_runs, find_runs, gt_pairs, fuc_pairs, summarize, replay_numbers, layer_a) need numpy only; pandas and dtt are
 imported inside load_rows(). Output JSON indent 1 with a "params" block; a one-line JSON summary is printed.
 """
 
+import os
 import argparse
 import json
 import math
@@ -34,9 +35,9 @@ from phone_vs_teacher_object import BOOT_N, BOOT_SEED, IOU_THR, load_json, write
 PHONE_SCRIPTS = HERE.parent / "phone"
 RANGES = ("app", "v2m", "fuc")
 DEFAULT_REPLAY_JSON = REPO_ROOT / "docs" / "reports" / "app" / "kitti_replay_v1.json"
-DEFAULT_RUNS = "E:/adastest_data/runs/B"
-DEFAULT_DTT = "E:/Đồ án/Distance_TTC_v2"
-DEFAULT_OUT = "E:/week_runs/eval/kitti_layer_a.json"
+DEFAULT_RUNS = os.path.join(os.environ.get("ADAS_TEST_DATA", "local_data/adastest_data"), "runs/B")
+DEFAULT_DTT = os.path.join(os.environ.get("ADAS_PROJECT_ROOT", "local_data/project"), "Distance_TTC_v2")
+DEFAULT_OUT = os.path.join(os.environ.get("ADAS_EVAL_ROOT", "local_data/week_runs/eval"), "kitti_layer_a.json")
 ROW_KEYS = ("frame", "cls", "x1", "y1", "x2", "y2", "range_m", "z_near")
 
 

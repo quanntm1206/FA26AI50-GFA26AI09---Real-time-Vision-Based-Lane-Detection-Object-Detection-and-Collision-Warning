@@ -6,7 +6,7 @@ Reads a hand-written registry (scripts/eval/models_registry.json, one row per mo
   PC latency (--measure-pc only: random input of the model input_hw, batch 1, 50 warm-up + 300 timed runs, CUDA sync, p50 / p95 of the
   network forward, no pre/post-processing, no NMS);
   phone latency (det_ms and lane_infer_ms of the F13 runs' metrics.csv, rows > 0) and system numbers (app_fps_v1.json);
-  accuracy (E:/week_runs/eval/bdd_layer_a/*.json, lane_layer_a.json, kitti_layer_a.json, a73/<run>/*.json). A missing input is
+  accuracy (<ADAS_EVAL_ROOT>/bdd_layer_a/*.json, lane_layer_a.json, kitti_layer_a.json, a73/<run>/*.json). A missing input is
   "not measured" with the reason. No number is typed in here or estimated.
 Deltas (phone minus PC) carry a 95% CI built from the two source CIs (square root of the sum of the squared half-widths: conservative, the
 true paired CI is narrower). A delta whose CI contains 0 is written "no clear difference".
@@ -55,9 +55,9 @@ SEED = 17
 G3_SEG_MS = 60000
 DEFAULT_REGISTRY = ROOT / "scripts" / "eval" / "models_registry.json"
 DEFAULT_OUT_DIR = ROOT / "docs" / "reports" / "app"
-DEFAULT_EVAL_ROOT = "E:/week_runs/eval"
-DEFAULT_RUNS_ROOT = "E:/adastest_data/runs/main/P"
-DEFAULT_APP_FPS = "E:/wt_app_test/docs/reports/app/app_fps_v1.json"
+DEFAULT_EVAL_ROOT = os.environ.get("ADAS_EVAL_ROOT", "local_data/week_runs/eval")
+DEFAULT_RUNS_ROOT = os.path.join(os.environ.get("ADAS_TEST_DATA", "local_data/adastest_data"), "runs/main/P")
+DEFAULT_APP_FPS = os.path.join(os.environ.get("ADAS_APP_TEST_REPO", "."), "docs/reports/app/app_fps_v1.json")
 DEFAULT_PHONE_RUNS = "mainF13_r1,mainF13_r2,mainF13_r3"
 DEFAULT_VARIANT = "F13"
 OUT_STEM = "phone_vs_pc_models"
