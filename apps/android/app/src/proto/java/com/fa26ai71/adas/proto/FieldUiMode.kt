@@ -12,4 +12,7 @@ object FieldUiMode {
 
     /** A replay paints the decoded frame under the overlay; the live camera has its preview there. */
     fun paintsFrame(headless: Boolean, video: Boolean): Boolean = headless || video
+
+    /** addendum_80j: the assumed A73 path of a replay stays fixed; others follow the lane (addendum_80b). */
+    fun wheelPathFollowsLane(assumedReplayCal: Boolean): Boolean = !assumedReplayCal
 }

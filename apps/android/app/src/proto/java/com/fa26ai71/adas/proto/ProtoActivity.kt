@@ -326,6 +326,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
     /** addendum_80i: PREF_FIELD_UI_REPLAY read at startMode */
     @Volatile private var fieldUiReplay = true
     @Volatile private var rightPathAssumed = false
+    @Volatile private var rightPathFollowsLane = true
     private lateinit var simButton: Button
     @Volatile private var fieldStatus: String? = null
     @Volatile private var fieldAlert = false
@@ -967,11 +968,12 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         rightPathOn = demoCal != null || replayCal != null ||
             (headless?.rightPath ?: (m == Mode.CAMERA && prefs().getBoolean(PREF_RIGHT_PATH, true)))
         rightPathAssumed = demoCal != null || replayCal != null
+        rightPathFollowsLane = FieldUiMode.wheelPathFollowsLane(assumedReplayCal = replayCal != null)
         rightPathCal = demoCal ?: replayCal ?: if (rightPathOn) activeCalibration() else null
         rightPathWarning.reset()
         rightPathHeading.reset()
         lastCalibLogNs = 0L
-        if (rightPathOn) settings.put("right_path", rightPathCal?.toJson()?.put("assumed", rightPathAssumed) ?: "no_calibration")
+        if (rightPathOn) settings.put("right_path", rightPathCal?.toJson()?.put("assumed", rightPathAssumed)?.put("locked", !rightPathFollowsLane) ?: "no_calibration")
         if (headless == null && m == Mode.VIDEO) settings.put("field_ui_replay", fieldUiReplay)
         // lanes.csv is written by LaneLog (the RunLogger one has no vp columns, see amendment 6)
         runLogger = RunLogger(this, m.name.lowercase(), modelSha, settings, lanesCsv = false)
@@ -1944,7 +1946,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                 val stored = rightPathCal?.scaledTo(bitmap.width, bitmap.height)
                 val pathTs = videoMs?.let { it / 1000.0 } ?: (tNs / 1e9)
                 // addendum_80b: parallel to the current lane when its lines are usable
-                val cal = stored?.let { rightPathHeading.update(pathTs, it, out.lanes) }
+                val cal = stored?.let { if (rightPathFollowsLane) rightPathHeading.update(pathTs, it, out.lanes) else it }
                 if (cal == null) {
                     rightPathHud = RightPathHud(null, false, null)
                 } else {
@@ -1959,7 +1961,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                     if (r.sound) alertSounds?.rightPath()
                     val detail = "track=${r.track?.id ?: ""} class=${r.track?.box?.className ?: ""} range_m=${r.track?.rangeM ?: ""} " +
                         "speed_mps=${out.speedMps ?: ""} video_ms=${videoMs ?: ""} sound=${alertSounds?.enabled == true} " +
-                        "path=${if (rightPathHeading.followsLane) "lane" else "calib"} vp_x=${cal.vpX}"
+                        "path=${if (rightPathFollowsLane && rightPathHeading.followsLane) "lane" else "calib"} vp_x=${cal.vpX}"
                     if (r.started) runLogger?.event(tNs, "right_path_on", detail)
                     if (r.sound) runLogger?.event(tNs, "right_path_sound", detail)
                     if (r.ended) runLogger?.event(tNs, "right_path_off", detail)

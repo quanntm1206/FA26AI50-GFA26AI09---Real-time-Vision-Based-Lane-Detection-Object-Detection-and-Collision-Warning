@@ -32,4 +32,9 @@ class FieldUiModeTest {
         assertTrue(FieldUiMode.paintsFrame(headless = false, video = true))
         assertFalse(FieldUiMode.paintsFrame(headless = false, video = false))
     }
+
+    @Test fun assumedReplayWheelPathIsFixed() {
+        assertFalse(FieldUiMode.wheelPathFollowsLane(assumedReplayCal = true))
+        assertTrue(FieldUiMode.wheelPathFollowsLane(assumedReplayCal = false))
+    }
 }
