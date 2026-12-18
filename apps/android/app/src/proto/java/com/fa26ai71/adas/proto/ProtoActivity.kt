@@ -210,6 +210,8 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         const val PREF_RECORD_VIDEO = "record_video"
         const val PREF_CONTINUOUS_ALARM = "field_alarm_a80d"
         const val PREF_GAP_WARNING = "gap_warning_a80f"
+        /** addendum_80i: field UI (and the assumed A73 wheel path) for an interactive video replay; default on */
+        const val PREF_FIELD_UI_REPLAY = "field_ui_replay_a80i"
         /** No recording with less free space than this; the file stops this far from a full disk. */
         const val VIDEO_MIN_FREE_BYTES = 1_000_000_000L
         const val VIDEO_KEEP_FREE_BYTES = 500_000_000L
@@ -321,6 +323,9 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
     private val bannerHold = BannerHold()
     private val gapHold = Hold<String>(1.0)
     private var continuousAlarm = true
+    /** addendum_80i: PREF_FIELD_UI_REPLAY read at startMode */
+    @Volatile private var fieldUiReplay = true
+    @Volatile private var rightPathAssumed = false
     private lateinit var simButton: Button
     @Volatile private var fieldStatus: String? = null
     @Volatile private var fieldAlert = false
@@ -832,12 +837,17 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
             text = "Cảnh báo vật trên đường bánh phải (thử nghiệm, cần Setup lane ảo)"
             isChecked = prefs().getBoolean(PREF_RIGHT_PATH, true); box.addView(this)
         }
+        val fieldReplayCb = android.widget.CheckBox(this).apply {
+            text = "Field-UI cho video replay (minh hoạ, không phải hệ đã đánh giá; vệt bánh xe A73 giả định)"
+            isChecked = prefs().getBoolean(PREF_FIELD_UI_REPLAY, true); box.addView(this)
+        }
         val rangeEt = field("Range estimator: app | v2m | fuc", interactiveRunConfig.range)
         val ttcEt = field("TTC filter: app | ls5 | ekf_h", interactiveRunConfig.ttc)
         android.app.AlertDialog.Builder(this).setTitle("Settings").setView(android.widget.ScrollView(this).apply { addView(box) })
             .setPositiveButton("Save") { _, _ ->
                 prefs().edit().putBoolean(PREF_ALERT_SOUND, alertSoundCb.isChecked).putFloat(PREF_ALERT_VOLUME, alertVol.progress / 100f)
-                    .putBoolean(PREF_TAILGATE, tailgateCb.isChecked).putBoolean(PREF_RIGHT_PATH, rightPathCb.isChecked).putBoolean(PREF_RECORD_VIDEO, recordCb.isChecked).putBoolean(PREF_CONTINUOUS_ALARM, alarmCb.isChecked).putBoolean(PREF_GAP_WARNING, gapCb.isChecked).apply()
+                    .putBoolean(PREF_TAILGATE, tailgateCb.isChecked).putBoolean(PREF_RIGHT_PATH, rightPathCb.isChecked).putBoolean(PREF_RECORD_VIDEO, recordCb.isChecked).putBoolean(PREF_CONTINUOUS_ALARM, alarmCb.isChecked).putBoolean(PREF_GAP_WARNING, gapCb.isChecked)
+                    .putBoolean(PREF_FIELD_UI_REPLAY, fieldReplayCb.isChecked).apply()
                 applyAlertPrefs()
                 val hp = hostPortEt.text.toString().ifBlank { "127.0.0.1:5600" }
                 val parts = hp.split(":")
@@ -949,12 +959,20 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                 .put("depth_ttc_sources", depthParams?.sources ?: JSONObject.NULL))
         // amendment 80: off = nothing added to run.json
         val demoCal = headless?.takeIf { it.demo }?.demoCal
-        rightPathOn = demoCal != null || (headless?.rightPath ?: (m == Mode.CAMERA && prefs().getBoolean(PREF_RIGHT_PATH, true)))
-        rightPathCal = demoCal ?: if (rightPathOn) activeCalibration() else null
+        fieldUiReplay = prefs().getBoolean(PREF_FIELD_UI_REPLAY, true)
+        // addendum_80i: an interactive replay with the field UI draws the assumed A73 wheel path (never the saved camera calibration)
+        val replayCal = if (headless == null && m == Mode.VIDEO && fieldUiReplay && prefs().getBoolean(PREF_RIGHT_PATH, true)) {
+            A73AssumedCal.result()
+        } else null
+        rightPathOn = demoCal != null || replayCal != null ||
+            (headless?.rightPath ?: (m == Mode.CAMERA && prefs().getBoolean(PREF_RIGHT_PATH, true)))
+        rightPathAssumed = demoCal != null || replayCal != null
+        rightPathCal = demoCal ?: replayCal ?: if (rightPathOn) activeCalibration() else null
         rightPathWarning.reset()
         rightPathHeading.reset()
         lastCalibLogNs = 0L
-        if (rightPathOn) settings.put("right_path", rightPathCal?.toJson() ?: "no_calibration")
+        if (rightPathOn) settings.put("right_path", rightPathCal?.toJson()?.put("assumed", rightPathAssumed) ?: "no_calibration")
+        if (headless == null && m == Mode.VIDEO) settings.put("field_ui_replay", fieldUiReplay)
         // lanes.csv is written by LaneLog (the RunLogger one has no vp columns, see amendment 6)
         runLogger = RunLogger(this, m.name.lowercase(), modelSha, settings, lanesCsv = false)
         val liveCamera = headless == null && m == Mode.CAMERA
@@ -1288,7 +1306,8 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
     }.onFailure { Log.w("AdasProto", "camera optics", it) }.getOrNull()
 
     /** addendum_80h: the live camera, or a demo=1 replay recorded to show it. Presentation only. */
-    private val fieldUi: Boolean get() = headless?.demo ?: (mode == Mode.CAMERA)
+    private val fieldUi: Boolean get() =
+        FieldUiMode.enabled(headless?.demo, mode == Mode.CAMERA, mode == Mode.VIDEO, fieldUiReplay)
 
     private fun stopRecording() {
         val r = videoRecording
@@ -1591,7 +1610,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                 runOnUiThread {
                     // addendum_80e: live camera keeps the whole last overlay (banner, status, wheel paths); rebuilding it wiped them
                     if (fieldUi) {
-                        if (headless != null) overlay.replayBackground = bitmap
+                        if (FieldUiMode.paintsFrame(headless != null, mode == Mode.VIDEO)) overlay.replayBackground = bitmap
                         overlay.state = overlay.state.copy(
                             laneBanner = if (SystemClock.elapsedRealtime() <= laneBannerUntilMs) laneBannerText else null,
                         )
@@ -1658,7 +1677,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
             val speedSrc = if (videoMs != null) lastSpeedSource else lastSpeedSource
             runOnUiThread {
                 if (fieldUi) {     // addendum_80e / 80h: keep the last overlay
-                    if (headless != null) overlay.replayBackground = bitmap
+                    if (FieldUiMode.paintsFrame(headless != null, mode == Mode.VIDEO)) overlay.replayBackground = bitmap
                     return@runOnUiThread
                 }
                 overlay.replayBackground = if (mode == Mode.VIDEO || (mode == Mode.STREAM && streamSourceIsVideo)) {
@@ -1935,7 +1954,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                     )
                     rightPathHud = RightPathHud(
                         cal, r.active, out.tracks.firstOrNull { it.id == r.track?.id }?.box,
-                        assumed = headless?.demoCal != null,
+                        assumed = rightPathAssumed,
                     )
                     if (r.sound) alertSounds?.rightPath()
                     val detail = "track=${r.track?.id ?: ""} class=${r.track?.box?.className ?: ""} range_m=${r.track?.rangeM ?: ""} " +
