@@ -191,19 +191,22 @@ object FieldText {
     }
 }
 
-/** The banner without flicker: a higher tier shows at once, a lower one (or none) only after [DOWN_S]; the number moves twice a second. */
-class BannerHold {
+/**
+ * The banner without flicker: a higher tier shows at once, a lower one (or none) only after [downS]; the number moves every [numberS].
+ * addendum_80m: 0 / 0 = no hold (built-in scenarios with the evaluated rules only).
+ */
+class BannerHold(private val downS: Double = DOWN_S, private val numberS: Double = NUMBER_S) {
     data class Shown(val tier: AlertTiers.Tier, val ttcS: Double?)
 
     private var tier = AlertTiers.Tier.NONE
     private var lastSeenS = 0.0
     private var number: Double? = null
-    private var numberS = -1e9
+    private var numberAtS = -1e9
 
     fun reset() {
         tier = AlertTiers.Tier.NONE
         number = null
-        numberS = -1e9
+        numberAtS = -1e9
     }
 
     fun update(tS: Double, raw: AlertTiers.Tier, ttcS: Double?): Shown {
@@ -211,13 +214,13 @@ class BannerHold {
         if (higher || raw == tier) {
             tier = raw
             lastSeenS = tS
-        } else if (tS - lastSeenS >= DOWN_S - EPS) {
+        } else if (tS - lastSeenS >= downS - EPS) {
             tier = raw
             lastSeenS = tS
         }
-        if (higher || tS - numberS >= NUMBER_S - EPS) {
+        if (higher || tS - numberAtS >= numberS - EPS) {
             number = ttcS?.takeIf { it.isFinite() && it < 99 }
-            numberS = tS
+            numberAtS = tS
         }
         return Shown(tier, if (tier == AlertTiers.Tier.NONE) null else number)
     }
@@ -252,5 +255,24 @@ class Hold<T>(private val minS: Double) {
             return next
         }
         return now
+    }
+}
+
+/** addendum_80m: the value written on a banner (lead distance) is the one at the onset of its tier, kept while the tier lasts. */
+class OnsetValue {
+    private var tier = AlertTiers.Tier.NONE
+    private var value: Double? = null
+
+    fun reset() {
+        tier = AlertTiers.Tier.NONE
+        value = null
+    }
+
+    fun update(t: AlertTiers.Tier, v: Double?): Double? {
+        if (t != tier) {
+            tier = t
+            value = if (t == AlertTiers.Tier.NONE) null else v
+        }
+        return value
     }
 }

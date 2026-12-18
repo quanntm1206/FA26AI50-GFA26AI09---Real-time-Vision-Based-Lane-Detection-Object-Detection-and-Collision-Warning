@@ -321,6 +321,8 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
     @Volatile private var liveAlarmNear = false
     @Volatile private var liveBannerTtc: Double? = null
     private val bannerHold = BannerHold()
+    private val bannerNoHold = BannerHold(downS = 0.0, numberS = 0.0)   // addendum_80m (a)
+    private val bannerOnsetRange = OnsetValue()   // addendum_80m (b)
     private val gapHold = Hold<String>(1.0)
     private var continuousAlarm = true
     /** addendum_80i: PREF_FIELD_UI_REPLAY read at startMode */
@@ -990,6 +992,8 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         liveFrames = 0
         fieldAlarm.reset()
         bannerHold.reset()
+        bannerNoHold.reset()
+        bannerOnsetRange.reset()
         gapHold.reset()
         continuousAlarm = prefs().getBoolean(PREF_CONTINUOUS_ALARM, true)
         safeGapWarning = prefs().getBoolean(PREF_GAP_WARNING, true)
@@ -1885,11 +1889,13 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                             gap.active && BannerHold.rank(alertTier) < BannerHold.rank(AlertTiers.Tier.ADVISORY) -> AlertTiers.Tier.ADVISORY
                             else -> alertTier
                         }
-                        val held = bannerHold.update(tS, raw, out.ttcS)
+                        // addendum_80m: field_rules=false scenarios: no hold, and the distance at the onset of the tier
+                        val held = (if (fieldRules) bannerHold else bannerNoHold).update(tS, raw, out.ttcS)
+                        val onsetRange = bannerOnsetRange.update(held.tier, out.lead?.rangeM)
                         alertTier = held.tier
                         liveBannerTtc = held.ttcS
                         val words = when (held.tier) {
-                            AlertTiers.Tier.IMMINENT -> FieldText.imminent(out.ttcS, out.lead?.rangeM)
+                            AlertTiers.Tier.IMMINENT -> FieldText.imminent(out.ttcS, if (fieldRules) out.lead?.rangeM else onsetRange)
                             AlertTiers.Tier.ADVISORY -> FieldText.advisory(
                                 level == 1, out.ttcS, gap.gap, out.assessment.rangeM, out.assessment.requiredGapM, out.assessment.ruleId,
                             )

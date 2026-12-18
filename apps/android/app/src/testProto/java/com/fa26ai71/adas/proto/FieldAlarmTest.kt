@@ -204,4 +204,25 @@ class FieldAlarmTest {
         assertEquals("A", h.update(0.5, "B"))
         assertEquals("B", h.update(1.0, "B"))
     }
+
+    @Test
+    fun noHoldBannerFollowsTheTierFrameByFrame() {   // addendum_80m (a)
+        val b = BannerHold(downS = 0.0, numberS = 0.0)
+        assertEquals(AlertTiers.Tier.IMMINENT, b.update(0.0, AlertTiers.Tier.IMMINENT, 1.2).tier)
+        assertEquals("falls at once", AlertTiers.Tier.NONE, b.update(0.1, AlertTiers.Tier.NONE, null).tier)
+        assertEquals(AlertTiers.Tier.ADVISORY, b.update(0.2, AlertTiers.Tier.ADVISORY, 2.4).tier)
+        assertEquals("number not held", 2.1, b.update(0.3, AlertTiers.Tier.ADVISORY, 2.1).ttcS!!, 0.0)
+    }
+
+    @Test
+    fun bannerDistanceIsTheOneAtTheTierOnset() {   // addendum_80m (b)
+        val o = OnsetValue()
+        assertEquals(2.6, o.update(AlertTiers.Tier.IMMINENT, 2.6)!!, 0.0)
+        assertEquals("a later lead's range is not shown", 2.6, o.update(AlertTiers.Tier.IMMINENT, 112.0)!!, 0.0)
+        assertNull(o.update(AlertTiers.Tier.NONE, 50.0))
+        assertEquals("new onset", 30.0, o.update(AlertTiers.Tier.ADVISORY, 30.0)!!, 0.0)
+        assertEquals("tier change is a new onset", 9.0, o.update(AlertTiers.Tier.IMMINENT, 9.0)!!, 0.0)
+        o.reset()
+        assertEquals(4.0, o.update(AlertTiers.Tier.IMMINENT, 4.0)!!, 0.0)
+    }
 }

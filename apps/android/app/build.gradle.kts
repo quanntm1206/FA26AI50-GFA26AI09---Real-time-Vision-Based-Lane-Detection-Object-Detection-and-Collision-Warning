@@ -12,8 +12,8 @@ android {
         applicationId = "com.fa26ai71.laneteach"
         minSdk = 29
         targetSdk = 35
-        versionCode = 14
-        versionName = "0.5.6"
+        versionCode = 15
+        versionName = "0.5.7"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         ndk {
