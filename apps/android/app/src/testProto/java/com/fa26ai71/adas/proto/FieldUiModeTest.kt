@@ -38,10 +38,16 @@ class FieldUiModeTest {
         assertTrue(FieldUiMode.wheelPathFollowsLane(assumedReplayCal = false))
     }
 
-    @Test fun scenarioFieldUiOverridesTheSetting() {   // addendum_80k
+    @Test fun everyScenarioUsesTheFieldPresentation() {   // addendum_80l (presentation); 80k table decides the rules
         assertTrue(FieldUiMode.replaySetting(scenario = true, setting = false))
-        assertFalse(FieldUiMode.replaySetting(scenario = false, setting = true))
+        assertTrue(FieldUiMode.replaySetting(scenario = false, setting = false))
         assertTrue(FieldUiMode.replaySetting(scenario = null, setting = true))
         assertFalse(FieldUiMode.replaySetting(scenario = null, setting = false))
+    }
+
+    @Test fun fieldRulesFollowTheScenarioTable() {   // addendum_80k / 80l
+        assertTrue(FieldUiMode.rules(scenario = true))
+        assertFalse(FieldUiMode.rules(scenario = false))
+        assertTrue(FieldUiMode.rules(scenario = null))   // Gallery clips, camera: the presentation and its rules go together
     }
 }

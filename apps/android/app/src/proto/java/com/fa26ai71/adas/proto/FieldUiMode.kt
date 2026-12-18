@@ -16,6 +16,9 @@ object FieldUiMode {
     /** addendum_80j: the assumed A73 path of a replay stays fixed; others follow the lane (addendum_80b). */
     fun wheelPathFollowsLane(assumedReplayCal: Boolean): Boolean = !assumedReplayCal
 
-    /** addendum_80k: a built-in scenario's field_ui (scenarios.json) decides for its replay; otherwise the setting. */
-    fun replaySetting(scenario: Boolean?, setting: Boolean): Boolean = scenario ?: setting
+    /** Field UI presentation of a replay. addendum_80l: every built-in scenario has it; other clips follow the setting. */
+    fun replaySetting(scenario: Boolean?, setting: Boolean): Boolean = scenario != null || setting
+
+    /** Field UI rules (FieldAlarm, GapWarning, right-path warning). addendum_80k: a scenario's field_ui decides; else on with the presentation. */
+    fun rules(scenario: Boolean?): Boolean = scenario ?: true
 }

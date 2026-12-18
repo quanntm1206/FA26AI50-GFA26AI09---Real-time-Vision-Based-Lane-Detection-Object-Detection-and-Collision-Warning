@@ -325,6 +325,8 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
     private var continuousAlarm = true
     /** addendum_80i: PREF_FIELD_UI_REPLAY read at startMode */
     @Volatile private var fieldUiReplay = true
+    /** addendum_80l: the field UI rules (FieldAlarm, GapWarning, right-path warning); off for a field_ui=false scenario */
+    @Volatile private var fieldRules = true
     @Volatile private var rightPathAssumed = false
     @Volatile private var rightPathFollowsLane = true
     private lateinit var simButton: Button
@@ -961,6 +963,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         // amendment 80: off = nothing added to run.json
         val demoCal = headless?.takeIf { it.demo }?.demoCal
         fieldUiReplay = FieldUiMode.replaySetting(scenarioFieldUi, prefs().getBoolean(PREF_FIELD_UI_REPLAY, true))
+        fieldRules = FieldUiMode.rules(scenarioFieldUi)
         // addendum_80i: an interactive replay with the field UI draws the assumed A73 wheel path (never the saved camera calibration)
         val replayCal = if (headless == null && m == Mode.VIDEO && fieldUiReplay && prefs().getBoolean(PREF_RIGHT_PATH, true)) {
             A73AssumedCal.result()
@@ -975,7 +978,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         lastCalibLogNs = 0L
         if (rightPathOn) settings.put("right_path", rightPathCal?.toJson()?.put("assumed", rightPathAssumed)?.put("locked", !rightPathFollowsLane) ?: "no_calibration")
         if (headless == null && m == Mode.VIDEO) settings.put("field_ui_replay", fieldUiReplay)
-            .put("field_ui_source", if (scenarioFieldUi != null) "scenario" else "setting")
+            .put("field_ui_source", if (scenarioFieldUi != null) "scenario" else "setting").put("field_rules", fieldRules)
         // lanes.csv is written by LaneLog (the RunLogger one has no vp columns, see amendment 6)
         runLogger = RunLogger(this, m.name.lowercase(), modelSha, settings, lanesCsv = false)
         val liveCamera = headless == null && m == Mode.CAMERA
@@ -1851,7 +1854,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                     alertTier = if (alertFromNaive) (if (shown >= 2) AlertTiers.Tier.IMMINENT else AlertTiers.Tier.ADVISORY) else ao.tier
                     // addendum_80d: continuous alarm (live camera); it replaces the single burst and the chime while it is on
                     var alarm = FieldAlarm.Out(false)
-                    if (fieldUi && continuousAlarm) {
+                    if (fieldUi && fieldRules && continuousAlarm) {
                         alarm = fieldAlarm.update(tS, level, out.lead?.rangeM,
                             FieldAlarm.centralBoxFrac(out.tracks, bitmap.width, bitmap.height), out.speedMps)
                         if (alarm.beep) alertSounds?.imminentStart()
@@ -1864,7 +1867,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                     liveAlarmNear = alarm.active && alarm.reason == "near"
                     // addendum_80f: level 1 from the safe distance or the app's level 1, while moving
                     var gap = GapWarning.Out(false)
-                    if (fieldUi && safeGapWarning) {
+                    if (fieldUi && fieldRules && safeGapWarning) {
                         val a = out.assessment
                         gap = gapWarning.update(tS, a.state == "TOO_CLOSE", level == 1, out.speedMps, alarm.active)
                         if (gap.chime) alertSounds?.advisory()
@@ -1902,10 +1905,10 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                     for (e in ao.events) {
                         when (e) {
                             // addendum_b: held >= 0.5 s and > 15 km/h; the continuous alarm plays instead when it is in use
-                            AlertTiers.Event.IMMINENT_SOUND -> if (!(fieldUi && continuousAlarm)) alertSounds?.imminentStart()
+                            AlertTiers.Event.IMMINENT_SOUND -> if (!(fieldUi && fieldRules && continuousAlarm)) alertSounds?.imminentStart()
                             AlertTiers.Event.IMMINENT_ON, AlertTiers.Event.IMMINENT_OFF -> Unit  // shown; the burst plays out (no chopped beeps)
                             // live with the level 1 setting on: GapWarning decides the chime
-                            AlertTiers.Event.ADVISORY_ON -> if (ao.chime && !alarm.active && !(fieldUi && safeGapWarning)) alertSounds?.advisory()
+                            AlertTiers.Event.ADVISORY_ON -> if (ao.chime && !alarm.active && !(fieldUi && fieldRules && safeGapWarning)) alertSounds?.advisory()
                             AlertTiers.Event.TAILGATE_ON -> Unit
                         }
                         runLogger?.event(tNs, "alert_" + e.name.lowercase(),
@@ -1953,6 +1956,9 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                 val cal = stored?.let { if (rightPathFollowsLane) rightPathHeading.update(pathTs, it, out.lanes) else it }
                 if (cal == null) {
                     rightPathHud = RightPathHud(null, false, null)
+                } else if (!fieldRules) {
+                    // addendum_80l: drawn only; no right-path warning, beep or event
+                    rightPathHud = RightPathHud(cal, false, null, assumed = rightPathAssumed)
                 } else {
                     val r = rightPathWarning.update(
                         pathTs, RightPathGeom.nearest(cal, out.tracks), out.speedMps,
