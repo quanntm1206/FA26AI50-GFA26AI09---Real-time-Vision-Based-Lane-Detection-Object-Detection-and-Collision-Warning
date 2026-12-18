@@ -181,7 +181,8 @@ object FieldText {
     /** [ttcLevel1]: the app's own level 1; else the distance rule with its required distance and source. */
     fun advisory(ttcLevel1: Boolean, ttcS: Double?, gap: Boolean, rangeM: Double?, requiredM: Double?, ruleId: String?): String? {
         val ttc = usable(ttcS)?.takeIf { it < 99 }
-        if (ttcLevel1) return "CHÚ Ý XE TRƯỚC" + (ttc?.let { "  ${s(it)}" } ?: "")
+        // addendum_80n: the TTC is written only within the level 1 threshold (2.7 s)
+        if (ttcLevel1) return "CHÚ Ý XE TRƯỚC" + (ttc?.takeIf { it <= 2.7 }?.let { "  ${s(it)}" } ?: "")
         val range = usable(rangeM)
         val need = usable(requiredM)
         if (!gap || range == null || need == null) return null
@@ -193,7 +194,7 @@ object FieldText {
 
 /**
  * The banner without flicker: a higher tier shows at once, a lower one (or none) only after [downS]; the number moves every [numberS].
- * addendum_80m: 0 / 0 = no hold (built-in scenarios with the evaluated rules only).
+ * addendum_80n: [SHORT_DOWN_S] / 0 for built-in scenarios with the evaluated rules only (addendum_80m had 0 / 0).
  */
 class BannerHold(private val downS: Double = DOWN_S, private val numberS: Double = NUMBER_S) {
     data class Shown(val tier: AlertTiers.Tier, val ttcS: Double?)
@@ -227,6 +228,8 @@ class BannerHold(private val downS: Double = DOWN_S, private val numberS: Double
 
     companion object {
         const val DOWN_S = 1.5
+        /** addendum_80n: built-in scenarios with the evaluated rules only */
+        const val SHORT_DOWN_S = 0.5
         const val NUMBER_S = 0.5
         private const val EPS = 1e-6
         fun rank(t: AlertTiers.Tier): Int = when (t) {

@@ -321,7 +321,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
     @Volatile private var liveAlarmNear = false
     @Volatile private var liveBannerTtc: Double? = null
     private val bannerHold = BannerHold()
-    private val bannerNoHold = BannerHold(downS = 0.0, numberS = 0.0)   // addendum_80m (a)
+    private val bannerNoHold = BannerHold(downS = BannerHold.SHORT_DOWN_S, numberS = 0.0)   // addendum_80m (a), 80n: 0.5 s
     private val bannerOnsetRange = OnsetValue()   // addendum_80m (b)
     private val gapHold = Hold<String>(1.0)
     private var continuousAlarm = true

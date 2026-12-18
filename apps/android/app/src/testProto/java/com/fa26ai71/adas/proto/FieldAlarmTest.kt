@@ -172,6 +172,8 @@ class FieldAlarmTest {
         assertEquals("GIỮ KHOẢNG CÁCH  12 m / cần 35 m (luật)", FieldText.advisory(false, null, true, 12.2, 35.0, "vn_tt38_2024_art11"))
         assertEquals("GIỮ KHOẢNG CÁCH  6.0 m / cần 11 m (quy tắc 2 giây)", FieldText.advisory(false, null, true, 6.0, 11.1, "time_headway_2s"))
         assertEquals("CHÚ Ý XE TRƯỚC  2.1 s", FieldText.advisory(true, 2.1, true, 12.0, 35.0, "vn_tt38_2024_art11"))
+        assertEquals("addendum_80n: no TTC above 2.7 s", "CHÚ Ý XE TRƯỚC", FieldText.advisory(true, 6.42, false, 2.4, null, "none"))
+        assertEquals("CHÚ Ý XE TRƯỚC  2.7 s", FieldText.advisory(true, 2.7, false, 2.4, null, "none"))
         assertNull(FieldText.advisory(false, null, false, 12.0, 35.0, "none"))
         assertEquals("NGUY CƠ VA CHẠM  1.2 s", FieldText.imminent(1.2, 8.0))
         assertEquals("NGUY CƠ VA CHẠM  · CÁCH 2.0 m", FieldText.imminent(null, 2.0))
@@ -210,6 +212,10 @@ class FieldAlarmTest {
         val b = BannerHold(downS = 0.0, numberS = 0.0)
         assertEquals(AlertTiers.Tier.IMMINENT, b.update(0.0, AlertTiers.Tier.IMMINENT, 1.2).tier)
         assertEquals("falls at once", AlertTiers.Tier.NONE, b.update(0.1, AlertTiers.Tier.NONE, null).tier)
+        val h = BannerHold(downS = BannerHold.SHORT_DOWN_S, numberS = 0.0)   // addendum_80n: 0.5 s
+        assertEquals(AlertTiers.Tier.ADVISORY, h.update(0.0, AlertTiers.Tier.ADVISORY, 2.4).tier)
+        assertEquals("held 0.5 s", AlertTiers.Tier.ADVISORY, h.update(0.3, AlertTiers.Tier.NONE, null).tier)
+        assertEquals(AlertTiers.Tier.NONE, h.update(0.5, AlertTiers.Tier.NONE, null).tier)
         assertEquals(AlertTiers.Tier.ADVISORY, b.update(0.2, AlertTiers.Tier.ADVISORY, 2.4).tier)
         assertEquals("number not held", 2.1, b.update(0.3, AlertTiers.Tier.ADVISORY, 2.1).ttcS!!, 0.0)
     }
