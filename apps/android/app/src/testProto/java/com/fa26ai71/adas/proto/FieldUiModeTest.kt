@@ -37,4 +37,11 @@ class FieldUiModeTest {
         assertFalse(FieldUiMode.wheelPathFollowsLane(assumedReplayCal = true))
         assertTrue(FieldUiMode.wheelPathFollowsLane(assumedReplayCal = false))
     }
+
+    @Test fun scenarioFieldUiOverridesTheSetting() {   // addendum_80k
+        assertTrue(FieldUiMode.replaySetting(scenario = true, setting = false))
+        assertFalse(FieldUiMode.replaySetting(scenario = false, setting = true))
+        assertTrue(FieldUiMode.replaySetting(scenario = null, setting = true))
+        assertFalse(FieldUiMode.replaySetting(scenario = null, setting = false))
+    }
 }

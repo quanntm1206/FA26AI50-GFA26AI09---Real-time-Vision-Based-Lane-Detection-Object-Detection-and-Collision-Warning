@@ -931,7 +931,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         insetsController?.show(WindowInsetsCompat.Type.systemBars())
     }
 
-    private fun startMode(m: Mode) {
+    private fun startMode(m: Mode, scenarioFieldUi: Boolean? = null) {
         stopMode(keepHome = false)
         pipeline?.clear()
         boxSmoother.reset()
@@ -960,7 +960,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                 .put("depth_ttc_sources", depthParams?.sources ?: JSONObject.NULL))
         // amendment 80: off = nothing added to run.json
         val demoCal = headless?.takeIf { it.demo }?.demoCal
-        fieldUiReplay = prefs().getBoolean(PREF_FIELD_UI_REPLAY, true)
+        fieldUiReplay = FieldUiMode.replaySetting(scenarioFieldUi, prefs().getBoolean(PREF_FIELD_UI_REPLAY, true))
         // addendum_80i: an interactive replay with the field UI draws the assumed A73 wheel path (never the saved camera calibration)
         val replayCal = if (headless == null && m == Mode.VIDEO && fieldUiReplay && prefs().getBoolean(PREF_RIGHT_PATH, true)) {
             A73AssumedCal.result()
@@ -975,6 +975,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         lastCalibLogNs = 0L
         if (rightPathOn) settings.put("right_path", rightPathCal?.toJson()?.put("assumed", rightPathAssumed)?.put("locked", !rightPathFollowsLane) ?: "no_calibration")
         if (headless == null && m == Mode.VIDEO) settings.put("field_ui_replay", fieldUiReplay)
+            .put("field_ui_source", if (scenarioFieldUi != null) "scenario" else "setting")
         // lanes.csv is written by LaneLog (the RunLogger one has no vp columns, see amendment 6)
         runLogger = RunLogger(this, m.name.lowercase(), modelSha, settings, lanesCsv = false)
         val liveCamera = headless == null && m == Mode.CAMERA
@@ -1092,6 +1093,9 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                 val clip = ScenarioCatalog.clipFile(this, s)
                 val gps = GpsCsvSpeed.parse(ScenarioCatalog.gpsText(this, s))
                 runOnUiThread {
+                    // addendum_80k: the scenario's own field_ui decides, silently; restart the VIDEO mode so run.json and the
+                    // field UI / assumed wheel path state follow it (the run dir made when the button was pressed stays empty)
+                    if (headless == null && mode == Mode.VIDEO && s.fieldUi != null) startMode(Mode.VIDEO, scenarioFieldUi = s.fieldUi)
                     gpsCsv = gps
                     streamGpsEmitIndex = 0
                     Log.i("AdasProto", "scenario ${s.id} '${s.title}': GPS CSV loaded (${gps.size} rows)")

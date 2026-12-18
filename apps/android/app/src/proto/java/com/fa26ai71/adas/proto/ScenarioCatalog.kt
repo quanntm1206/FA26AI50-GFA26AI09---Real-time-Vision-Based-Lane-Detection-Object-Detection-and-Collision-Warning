@@ -14,6 +14,8 @@ data class Scenario(
     val durationS: Double,
     val clipSha256: String,
     val gpsSha256: String,
+    /** addendum_80k: field UI on/off for this scenario's replay; null = the replay setting decides. */
+    val fieldUi: Boolean? = null,
 ) {
     /** Label of the Video source list, e.g. "01  Following a slowing truck". */
     val label: String get() = "$id  $title"
@@ -41,6 +43,7 @@ object ScenarioCatalog {
                 durationS = o.getDouble("duration_s"),
                 clipSha256 = o.getString("clip_sha256"),
                 gpsSha256 = o.getString("gps_sha256"),
+                fieldUi = if (o.has("field_ui")) o.getBoolean("field_ui") else null,
             )
         }
     }

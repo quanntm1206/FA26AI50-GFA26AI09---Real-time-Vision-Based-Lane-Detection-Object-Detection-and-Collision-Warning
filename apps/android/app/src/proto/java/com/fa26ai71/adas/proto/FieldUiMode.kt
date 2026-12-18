@@ -15,4 +15,7 @@ object FieldUiMode {
 
     /** addendum_80j: the assumed A73 path of a replay stays fixed; others follow the lane (addendum_80b). */
     fun wheelPathFollowsLane(assumedReplayCal: Boolean): Boolean = !assumedReplayCal
+
+    /** addendum_80k: a built-in scenario's field_ui (scenarios.json) decides for its replay; otherwise the setting. */
+    fun replaySetting(scenario: Boolean?, setting: Boolean): Boolean = scenario ?: setting
 }

@@ -84,7 +84,9 @@ def main() -> None:
             items.append({"id": r["id"], "title": r["title"], "description": r["description"],
                           "clip": clip.name, "gps": gps.name, "duration_s": s1 - s0, "gps_rows": n,
                           "source": {"segment": seg, "start_s": s0, "end_s": s1, "why": r["why"]},
-                          "clip_sha256": sha256(clip), "gps_sha256": sha256(gps), "clip_bytes": clip.stat().st_size})
+                          "clip_sha256": sha256(clip), "gps_sha256": sha256(gps), "clip_bytes": clip.stat().st_size,
+                          # addendum_80k: optional field_ui column (true/false) = field UI on/off for that scenario
+                          **({"field_ui": r["field_ui"].strip().lower() == "true"} if (r.get("field_ui") or "").strip() else {})})
             print(f"{r['id']} {r['title']}: {clip.stat().st_size / 1e6:.1f} MB, gps rows {n}")
     (out / "scenarios.json").write_text(json.dumps({"schema": "demo-scenarios-v1", "scenarios": items}, indent=1),
                                         encoding="utf-8")

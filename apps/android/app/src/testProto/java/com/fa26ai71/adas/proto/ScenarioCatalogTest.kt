@@ -40,5 +40,23 @@ class ScenarioCatalogTest {
         ).single()
         assertEquals("01  T", s.label)
         assertEquals(40.0, s.durationS, 0.0)
+        assertEquals(null, s.fieldUi)   // no field_ui: the replay setting decides
+    }
+
+    @Test
+    fun parseReadsOptionalFieldUi() {
+        fun one(extra: String) = ScenarioCatalog.parse(
+            """{"scenarios":[{"id":"01","title":"T","description":"D","clip":"a.mp4","gps":"a_gps.csv","duration_s":40,
+               "clip_sha256":"x","gps_sha256":"y"$extra}]}""",
+        ).single().fieldUi
+        assertEquals(true, one(""","field_ui":true"""))
+        assertEquals(false, one(""","field_ui":false"""))
+    }
+
+    @Test
+    fun shippedFieldUiTableMatchesAddendum80k() {
+        val byId = ScenarioCatalog.parse(File(dir, "scenarios.json").readText()).associate { it.id to it.fieldUi }
+        val on = setOf("08", "09")
+        for ((id, ui) in byId) assertEquals("scenario $id", id in on, ui)
     }
 }
