@@ -2374,7 +2374,8 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                 lane, headlessDetector?.backend ?: "ort_cpu",
             ).put("run_config", runConfig.toJson())
             File(dir, "summary.json").writeText(sum.toString(2))
-            if (headless == null && !isFinishing) {
+            // addendum_80k: an empty run (a built-in scenario restarting the VIDEO mode before its first frame) shows no dialog
+            if (headless == null && !isFinishing && sum.optInt("frames") > 0) {
                 val txt = "frames ${sum.optInt("frames")}  fps(5-20min) ${sum.opt("fps_5_20min")}  fps ${"%.2f".format(sum.optDouble("fps_all"))}\n" +
                     "det p50/p95 ${sum.getJSONObject("det_ms").opt("p50")} / ${sum.getJSONObject("det_ms").opt("p95")} ms\n" +
                     "lane p50 ${sum.getJSONObject("lane_ms").opt("p50")} ms (${sum.opt("lane_backend")})  ego lane ${sum.opt("ego_lane_frac")}\n" +
