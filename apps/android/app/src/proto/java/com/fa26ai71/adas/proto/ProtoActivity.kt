@@ -1895,7 +1895,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                         alertTier = held.tier
                         liveBannerTtc = held.ttcS
                         val words = when (held.tier) {
-                            AlertTiers.Tier.IMMINENT -> FieldText.imminent(out.ttcS, if (fieldRules) out.lead?.rangeM else onsetRange)
+                            AlertTiers.Tier.IMMINENT -> FieldText.imminent(out.ttcS, onsetRange)   // addendum_80o: onset distance for every replay
                             AlertTiers.Tier.ADVISORY -> FieldText.advisory(
                                 level == 1, out.ttcS, gap.gap, out.assessment.rangeM, out.assessment.requiredGapM, out.assessment.ruleId,
                             )
