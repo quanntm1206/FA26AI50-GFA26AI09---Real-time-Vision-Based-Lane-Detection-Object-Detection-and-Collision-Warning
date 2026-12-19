@@ -253,6 +253,9 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
     private var adverse = false
     private var showMetrics = false
     private var simSpeedKmh = 0
+    /** addendum_80p: set by a hand move of the SIM slider in a video replay; cleared when a video starts */
+    @Volatile private var simOverride = false
+    private val replayGps: GpsCsvSpeed? get() = ReplaySpeed.gps(gpsCsv, simOverride)
     private var demoSpeedCamera = false
     private var laneCropTop = 0.17
     private var preferClrnet = true
@@ -472,6 +475,11 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                     if (mode == Mode.CAMERA || mode == Mode.PC_STREAM) {
                         pipeline?.setDemoSpeed(demoSpeedCamera, progress.toDouble())
                     } else if (mode == Mode.VIDEO || (mode == Mode.STREAM && streamSourceIsVideo)) {
+                        if (ReplaySpeed.overrides(fromUser, videoReplay = true) && !simOverride && gpsCsv != null) {
+                            simOverride = true   // addendum_80p: the slider wins over the GPS CSV until the next video
+                            roadTimelineCsv = null; pipeline?.setRoadTimeline(null)
+                            runLogger?.event(SystemClock.elapsedRealtimeNanos(), "sim_override", "speed_kmh=$progress")
+                        }
                         pipeline?.setSimSpeed(progress.toDouble(), SystemClock.elapsedRealtimeNanos())
                         lastSpeedSource = "SIM"
                     }
@@ -531,6 +539,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
     private fun prefs() = getSharedPreferences("adas_proto", MODE_PRIVATE)
 
     private fun loadGpsCsv(uri: Uri, toast: Boolean) {
+        simOverride = false   // addendum_80p: a GPS CSV loaded by hand is used again
         try {
             contentResolver.openInputStream(uri)?.bufferedReader()?.use {
                 gpsCsv = GpsCsvSpeed.parse(it.readText())
@@ -1369,6 +1378,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
     }
 
     private fun startVideo(uri: Uri, stream: Boolean = false) {
+        simOverride = false   // addendum_80p: every video starts with its GPS CSV (if any)
         videoView.visibility = View.GONE
         if (stream && streamSender == null) startStreamSender()
         videoReplay?.stop()
@@ -1384,7 +1394,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
             else null,
             wantFrame = if (pipelineOn) ({ replayWant() }) else null) { bmp, tNs, videoMs ->
             // Apply SIM/GPS speed even when this frame skips inference.
-            val gpsSample = gpsCsv?.at(videoMs.toDouble())
+            val gpsSample = replayGps?.at(videoMs.toDouble())
             if (gpsSample != null) {
                 pipeline?.onGps(gpsSample.speedMps, gpsSample.speedAccMps, tNs, source = "GPS")
                 lastSpeedSource = "GPS"
@@ -1527,7 +1537,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
 
     private fun videoReplaySpeedKmh(videoMs: Long?): Double? {
         if (videoMs == null) return null
-        val sample = gpsCsv?.at(videoMs.toDouble())
+        val sample = replayGps?.at(videoMs.toDouble())
         return if (sample != null) sample.speedMps * 3.6 else simSpeedKmh.toDouble()
     }
 
@@ -1566,7 +1576,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         updateFps()
         // Video replay without gps.csv: SIM slider drives speed (also when inference is skipped).
         if (videoMs != null) {
-            val sample = gpsCsv?.at(videoMs.toDouble())
+            val sample = replayGps?.at(videoMs.toDouble())
             if (sample != null) {
                 pipeline?.onGps(sample.speedMps, sample.speedAccMps, tNs, source = "GPS")
                 lastSpeedSource = "GPS"
@@ -2367,7 +2377,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
     /** S12 replay: the road match of the gps_csv fix nearest to [videoMs] goes to the pipeline (every frame, also the ones that skip inference). */
     private fun feedRoad(pipe: AdasPipeline?, videoMs: Long) {
         if (pipe == null || activeOnsetGate != "s12") return
-        val csv = gpsCsv ?: return
+        val csv = replayGps ?: return
         if (roadTimelineCsv !== csv || roadTimelinePipe !== pipe) {
             roadTimelineCsv = csv; roadTimelinePipe = pipe
             val idx = roadIndex()
